@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>タイピング・タワー冒険記</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f9edcf;--muted:#d1c3aa;--gold:#f4c76b;--line:#566075;--green:#72d5b3}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#364765,#151b2b 60%,#111522);color:var(--ink);font-family:LocalHand,"Yu Gothic",Meiryo,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer;color:var(--ink);border:1px solid #74819a;background:#333e54;border-radius:12px;padding:.7em 1em;font-weight:700}
+button:hover{background:#44516b}button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}button:disabled{opacity:.48;cursor:default}
+button.primary{background:linear-gradient(#ffda86,#e7a84c);color:#30200c;border-color:#ffe0a0;box-shadow:0 3px 0 #9c6026}
+.wrap{max-width:1080px;margin:auto;padding:16px 20px 30px}
+header,.row,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:14px}
+.brand{font-size:clamp(17px,2.5vw,25px);font-weight:800}.fontpick{font-size:13px;padding:8px 12px;border-radius:10px;background:#262f43;border:1px solid var(--line);cursor:pointer}
+.fontpick input{position:absolute;width:1px;height:1px;opacity:0}.fontpick:focus-within{outline:2px solid var(--gold)}#fontStatus{color:var(--muted);font-size:12px}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.stat{background:#20283a;border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-width:0}
+.stat small{display:block;color:var(--muted);font-size:12px}.stat b{font-size:clamp(17px,3vw,26px);color:var(--gold)}
+.stage{position:relative;overflow:hidden;border:2px solid #626b7f;border-radius:20px;background:#172235;box-shadow:0 12px 32px #080b1580}
+.scene{height:clamp(160px,29vw,300px);background:#293651;position:relative}.scene svg{display:block;width:100%;height:100%}
+.scene-label{position:absolute;top:12px;left:14px;background:#151b2cda;border:1px solid #8491a2;border-radius:30px;padding:5px 12px;font-size:13px}
+.panel{padding:clamp(16px,3vw,30px);background:linear-gradient(150deg,#273248,#1e2637);display:grid;gap:14px}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,4.5vw,43px);color:var(--gold)}h2{font-size:clamp(21px,3.2vw,30px);color:var(--gold)}
+p{line-height:1.7}.muted{color:var(--muted)}.choices,.cards{display:grid;gap:10px}.choices{grid-template-columns:repeat(3,1fr)}
+.choice{display:grid;gap:4px;text-align:left;padding:14px}.choice small{font-weight:400;color:var(--muted)}.choice.active{border:2px solid var(--gold);background:#49403a}
+.progress{height:10px;background:#141b2a;border-radius:20px;overflow:hidden}.progress i{display:block;height:100%;background:linear-gradient(90deg,#66c7ac,#d6e991)}
+.wordbox{border:1px solid #69758a;border-radius:16px;background:#171e2c;text-align:center;padding:18px}.kana{font-size:clamp(32px,6vw,57px);font-weight:800;letter-spacing:.09em;color:#fff4d8}
+.roman{font-size:clamp(22px,4vw,36px);letter-spacing:.12em;color:var(--gold);overflow-wrap:anywhere}.typed,.tag{color:var(--green)}
+.entry{width:100%;font-size:22px;background:#111929;border:2px solid #67738a;border-radius:12px;padding:12px;color:white}
+.cards{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.item{background:#1a2233;border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px}
+.item svg{width:72px;height:58px}.item button{width:100%}footer{font-size:12px;color:var(--muted);padding:14px 3px;line-height:1.6}
+@media(max-width:560px){.wrap{padding:10px}.hud{gap:4px}.stat{padding:7px}.choices{grid-template-columns:1fr}.choice{padding:9px}.scene{height:155px}}
+</style></head><body><main class="wrap">
+<header><div class="brand">⚔ タイピング・タワー冒険記</div><div class="tools"><label class="fontpick">手書きフォントを読み込む<input id="fontFile" type="file" accept=".otf,.ttf,.woff,.woff2"></label><span id="fontStatus" role="status">標準書体</span></div></header>
+<section class="hud" aria-label="冒険の状態">
+<div class="stat"><small>階層</small><b id="floor">1 / 10</b></div><div class="stat"><small>お金</small><b id="gold">0 G</b></div>
+<div class="stat"><small>HP</small><b id="hp">100</b></div><div class="stat"><small>攻撃力</small><b id="atk">12</b></div></section>
+<section class="stage"><div class="scene" id="scene"></div><div class="panel" id="panel"></div></section>
+<footer>フォントはこの端末のブラウザーだけで読み込みます。ファイルは送信されません。冒険の記録はこのブラウザーに保存されます。</footer>
+</main><script>
+const $=id=>document.getElementById(id), panel=$('panel');
+const hero='<g stroke="#26324a" stroke-width="3" stroke-linejoin="round"><path d="M-23 5 Q-43 44 -34 55 L30 55 Q36 34 20 5Z" fill="#4774ae"/><path d="M-18 50 L-21 70 L-5 70 L0 48 M7 49 L11 70 L27 70 L20 48" fill="#634d4c"/><circle cy="-9" r="23" fill="#efc397"/><path d="M-25 -10 Q-29 -39 0 -40 Q28 -39 26 -10 L15 -17 L7 -29 L-3 -19 L-14 -24Z" fill="#b6cbe0"/><path d="M-9 0 L-4 0 M7 0 L12 0" stroke-linecap="round"/><path d="M19 18 L37 28 L52 -5" fill="none" stroke="#efc397" stroke-width="10"/><path d="M43 -1 L65 -49 L70 -56 L73 -44 L54 2Z" fill="#d5e5f1"/><path d="M38 -7 L59 4" stroke="#e2a855" stroke-width="7"/><path d="M-29 16 L-48 23 L-45 46 L-29 55 L-15 40 L-16 22Z" fill="#d0a25b"/></g>';
+const monsters=[
+'<g stroke="#24483c" stroke-width="3"><path d="M-39 37 Q-45 3 -21 -9 Q0 -33 24 -9 Q45 7 41 37 Q34 54 0 54 Q-31 54 -39 37Z" fill="#6ac9a6"/><ellipse cx="-12" cy="10" rx="5" ry="7" fill="#253d3a"/><ellipse cx="12" cy="10" rx="5" ry="7" fill="#253d3a"/><path d="M-8 27 Q0 33 8 27" fill="none"/></g>',
+'<g stroke="#402c42" stroke-width="3" stroke-linejoin="round"><path d="M-29 -9 L-36 -35 L-13 -22 M27 -9 L35 -35 L12 -22" fill="#e7b77a"/><path d="M-32 9 Q-38 -26 0 -28 Q38 -25 33 9 L37 48 Q0 61 -38 48Z" fill="#b785bd"/><path d="M-19 -1 L-6 5 M19 -1 L6 5" stroke-width="5"/><path d="M-12 22 Q0 13 12 22" fill="none"/></g>',
+'<g stroke="#512f37" stroke-width="3" stroke-linejoin="round"><path d="M-18 18 L-55 -8 L-48 30 L-22 35 M18 18 L55 -8 L48 30 L22 35" fill="#c76d65"/><path d="M-22 12 Q-30 -16 -10 -23 L-14 -38 L0 -27 L15 -39 L12 -22 Q32 -12 23 14 L30 47 L-30 47Z" fill="#dc805d"/><path d="M-16 -7 L-6 -3 M16 -7 L6 -3" stroke-width="5"/><path d="M-10 11 L-4 18 L3 11 L9 18" fill="none"/></g>'
+];
+let state={floor:1,max:10,gold:0,hp:100,maxHp:100,atk:12,armor:0,diff:0,mode:'home'};
+function art(mode){
+let stars=Array.from({length:27},(_,i)=>'<circle cx="'+(20+(i*137)%950)+'" cy="'+(12+(i*53)%135)+'" r="'+(i%4===0?2.5:1.2)+'" fill="#f7dfaa" opacity=".7"/>').join('');
+let towers=Array.from({length:13},(_,i)=>{let h=24+(i*31)%66,x=i*83;return '<path d="M'+x+' 195 V'+(195-h)+' h12 v-8 h12 v8 h13 v8 h12 V195Z" fill="#29364e" opacity=".8"/>';}).join('');
+let foe=mode==='battle'||mode==='shop'?'<g transform="translate(710 150) scale(1.15)">'+monsters[(state.floor-1)%3]+'</g>':'';
+$('scene').innerHTML='<svg viewBox="0 0 960 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="塔と冒険者"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#263450"/><stop offset="1" stop-color="#596d83"/></linearGradient></defs><path d="M0 0H960V240H0Z" fill="url(#sky)"/>'+stars+'<circle cx="770" cy="49" r="27" fill="#f1d597" opacity=".85"/><path d="M0 174 L105 93 L212 165 L340 72 L476 167 L600 100 L740 174 L864 92 L960 158 V240 H0Z" fill="#3a4b65"/>'+towers+'<path d="M0 200 Q150 178 320 197 T650 194 T960 194 V240 H0Z" fill="#3b4558"/><g transform="translate(255 148) scale(1.1)">'+hero+'</g>'+foe+'</svg><span class="scene-label">'+({home:'冒険の入口',battle:'バトル',shop:'道具屋',clear:'塔の頂上'}[mode]||'タイピングの間')+'</span>';
+}
+const words=[
+[['そら','sora'],['ねこ','neko'],['ほし','hoshi','hosi'],['ゆき','yuki'],['かぜ','kaze'],['つき','tsuki','tuki'],['もり','mori'],['うみ','umi'],['やま','yama'],['ひかり','hikari']],
+[['たから','takara'],['きつね','kitsune','kitune'],['ゆうしゃ','yuusha','yuusya'],['ぼうけん','bouken'],['まほう','mahou'],['はやぶさ','hayabusa'],['かみなり','kaminari'],['つばさ','tsubasa'],['たつまき','tatsumaki','tatumaki']],
+[['りゅうせい','ryuusei'],['きらめき','kirameki'],['しんぴ','shinpi','sinpi'],['ぼうけんしゃ','boukensha','boukensya'],['おおぞら','oozora'],['まほうじん','mahoujin','mahouzin'],['はくぎん','hakugin'],['しろのかぎ','shironokagi'],['ほしあかり','hoshiakari','hosi akari']]
+];
+let timer=null,deadline=0,score=0,word=null,last=-1,valid=[],enemy=0,enemyMax=0;
+function hud(){ $('floor').textContent=state.floor+' / '+state.max;$('gold').textContent=state.gold+' G';$('hp').textContent=state.hp+' / '+state.maxHp;$('atk').textContent=state.atk; }
+function save(){try{localStorage.setItem('typingTowerProgress',JSON.stringify(state));}catch{}}
+function saved(){try{let s=JSON.parse(localStorage.getItem('typingTowerProgress'));return s&&s.floor>=1&&s.floor<=s.max&&['shop','battle','ready'].includes(s.mode)?s:null;}catch{return null;}}
+function show(mode,html){state.mode=mode;hud();art(mode);panel.innerHTML=html;}
+function home(){
+clearInterval(timer);let old=saved();
+show('home','<h1>タイピング・タワー</h1><p class="muted">ことばを打ってお金を集めよう。装備を整え、塔のてっぺんを目指そう。</p><div class="choices">'+['やさしい','ふつう','むずかしい'].map((d,i)=>'<button class="choice '+(i===0?'active':'')+'" data-d="'+i+'"><b>'+d+'</b><small>'+[10,20,30][i]+' 階まで</small></button>').join('')+'</div><div class="row"><button class="primary" id="newGame">冒険を始める</button>'+(old?'<button id="resume">続きから</button>':'')+'</div>');
+let d=0;panel.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{d=+b.dataset.d;panel.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('active',x===b));});
+$('newGame').onclick=()=>{state={floor:1,max:[10,20,30][d],gold:0,hp:100,maxHp:100,atk:12,armor:0,diff:d,mode:'ready'};ready();};
+if(old)$('resume').onclick=()=>{state=old;if(old.mode==='shop')shop();else if(old.mode==='battle')battle();else ready();};
+}
+function ready(){show('ready','<h2>タイピングの間</h2><p>30秒で、出てくることばをローマ字で入力しよう。正しく打つとお金がもらえるよ。</p><div class="row"><button class="primary" id="start">30秒スタート</button><button id="exit">タイトルへ</button></div>');save();$('start').onclick=begin;$('exit').onclick=home;}
+function pick(){
+let pool=words[state.diff],i;do{i=Math.floor(Math.random()*pool.length);}while(i===last&&pool.length>1);last=i;word=pool[i];valid=word.slice(1).map(x=>x.replaceAll(' ',''));
+$('kana').textContent=word[0];$('entry').value='';renderRoman('');
+}
+function renderRoman(s){let target=valid.find(x=>x.startsWith(s))||valid[0];$('roman').replaceChildren();let a=document.createElement('span');a.className='typed';a.textContent=s;let b=document.createElement('span');b.textContent=target.slice(s.length);$('roman').append(a,b);}
+function begin(){
+score=0;last=-1;
+show('typing','<div class="row"><h2>タイピング</h2><b id="time">30 秒</b></div><div class="progress"><i id="bar" style="width:100%"></i></div><div class="wordbox"><div class="kana" id="kana"></div><div class="roman" id="roman"></div></div><input class="entry" id="entry" aria-label="ローマ字を入力" placeholder="ここに入力" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="row"><span class="tag" id="gain">0 G</span><button id="finish">終了して店へ</button></div>');
+pick();deadline=performance.now()+30000;
+$('entry').addEventListener('input',e=>{if(!e.isComposing)inputWord();});$('entry').addEventListener('compositionend',inputWord);
+$('finish').onclick=finishTyping;$('entry').focus();
+timer=setInterval(()=>{let rem=Math.max(0,(deadline-performance.now())/1000);if(!$('time'))return;$('time').textContent=Math.ceil(rem)+' 秒';$('bar').style.width=rem/30*100+'%';if(rem<=0)finishTyping();},100);
+}
+function inputWord(){let el=$('entry');if(!el)return;let s=el.value.toLowerCase().replace(/[^a-z]/g,'');while(s&&!valid.some(v=>v.startsWith(s)))s=s.slice(0,-1);el.value=s;if(valid.includes(s)){score+=Math.max(10,word[0].length*10);$('gain').textContent=score+' G';pick();}else renderRoman(s);}
+function finishTyping(){if(state.mode!=='typing')return;clearInterval(timer);state.gold+=score;shop();}
+const gear=[
+{name:'鉄の剣',price:70,desc:'攻撃力 +6',kind:'atk',value:6},
+{name:'光の剣',price:180,desc:'攻撃力 +12',kind:'atk',value:12},
+{name:'守りの盾',price:80,desc:'受けるダメージ −3',kind:'armor',value:3},
+{name:'回復薬',price:45,desc:'HP を 45 回復',kind:'heal',value:45}];
+function icon(k){return '<svg viewBox="0 0 80 60" aria-hidden="true"><g stroke="#243046" stroke-width="3" stroke-linejoin="round">'+(k==='atk'?'<path d="M27 39 L56 5 L68 3 L64 16 L34 46Z" fill="#c9dfef"/><path d="M19 31 L42 49" stroke="#e1b05c" stroke-width="7"/><path d="M15 52 L28 38" stroke="#ac714b" stroke-width="8"/>':k==='armor'?'<path d="M40 5 L66 13 L62 38 L40 55 L18 38 L14 13Z" fill="#d6ac65"/><path d="M40 15 V44 M28 29 H52" stroke="#fff0b1"/>':'<path d="M31 5 H49 V15 L57 23 V45 Q57 55 40 55 Q23 55 23 45 V23 L31 15Z" fill="#8cd0c2"/><path d="M25 32 Q40 38 55 30 V46 Q40 52 25 46Z" fill="#da7584"/><path d="M29 5 H51 V12 H29Z" fill="#b89468"/>')+'</g></svg>';}
+function shop(){
+show('shop','<h2>道具屋</h2><p class="muted">装備を買うと次の戦いが有利になるよ。剣と盾は何度でも強化できます。</p><div class="cards">'+gear.map((g,i)=>'<div class="item">'+icon(g.kind)+'<b>'+g.name+'</b><span class="muted">'+g.desc+'</span><button data-buy="'+i+'" '+(state.gold<g.price||(g.kind==='heal'&&state.hp===state.maxHp)?'disabled':'')+'>'+g.price+' G で買う</button></div>').join('')+'</div><button class="primary" id="toBattle">バトルへ</button>');
+save();panel.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{let g=gear[+b.dataset.buy];if(state.gold<g.price)return;state.gold-=g.price;if(g.kind==='heal')state.hp=Math.min(state.maxHp,state.hp+g.value);else state[g.kind]+=g.value;shop();});$('toBattle').onclick=battle;
+}
+function battle(){enemyMax=30+state.floor*5+state.diff*8;enemy=enemyMax;state.mode='battle';save();battleView();}
+function battleView(message='敵が現れた！攻撃して倒そう。'){
+show('battle','<h2>'+(state.floor===state.max?'最上階の戦い':'バトル')+'</h2><p>'+message+'</p><div class="row"><b>敵の HP</b><span>'+enemy+' / '+enemyMax+'</span></div><div class="progress"><i style="width:'+enemy/enemyMax*100+'%;background:#e87c75"></i></div><button class="primary" id="attack">攻撃する</button>');
+$('attack').onclick=()=>{let hit=state.atk+Math.floor(Math.random()*5);enemy=Math.max(0,enemy-hit);if(enemy===0){won();return;}let dmg=Math.max(2,5+state.floor+state.diff*2-state.armor);state.hp=Math.max(0,state.hp-dmg);if(!state.hp){lost();return;}battleView('敵に '+hit+' ダメージ！ '+dmg+' ダメージを受けた。');};
+}
+function won(){let bonus=30+state.floor*5;state.gold+=bonus;if(state.floor===state.max){try{localStorage.removeItem('typingTowerProgress');}catch{}show('clear','<h1>塔を制覇！</h1><p>最上階の敵を倒した。おめでとう！</p><button class="primary" id="again">タイトルへ</button>');$('again').onclick=home;return;}
+state.floor++;state.hp=Math.min(state.maxHp,state.hp+15);state.mode='ready';save();show('clear','<h2>勝利！</h2><p>敵を倒して '+bonus+' G を獲得。HP が 15 回復したよ。</p><button class="primary" id="next">次の階へ</button>');$('next').onclick=ready;}
+function lost(){try{localStorage.removeItem('typingTowerProgress');}catch{}show('battle','<h2>力尽きた…</h2><p>装備を工夫して、もう一度挑戦しよう。</p><button class="primary" id="again">タイトルへ</button>');$('again').onclick=home;}
+$('fontFile').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{let face=new FontFace('LocalHand',await file.arrayBuffer());await face.load();for(let f of document.fonts){if(f.family==='LocalHand')document.fonts.delete(f);}document.fonts.add(face);$('fontStatus').textContent='手書き書体を使用中';}catch{$('fontStatus').textContent='読み込み失敗';}e.target.value='';};
+home();
+</script></body></html>
