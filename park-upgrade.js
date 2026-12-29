@@ -81,10 +81,14 @@
   }
   activeLength=questions.length;qIndex=0;results=[];show('quiz');renderQuestion();
  }
+ function mixedBank(pool,count=10){
+  const counts=[Math.round(count*.5),Math.round(count*.2),count-Math.round(count*.5)-Math.round(count*.2)];
+  return shuffle(counts.flatMap((n,l)=>pickBank(pool.filter(q=>q.level===l),n)));
+ }
  function globalLaunch(){
   mode='global';activeTopic=-2;activeLevel=1;
   const pool=[];for(let u=0;u<20;u++)for(const q of largeBank.generateUnit(u))pool.push(decorate(q,u));
-  questions=pickBank(pool,10);activeLength=questions.length;qIndex=0;results=[];show('quiz');renderQuestion();
+  questions=mixedBank(pool,10);activeLength=questions.length;qIndex=0;results=[];show('quiz');renderQuestion();
  }
  $('globalChallenge').onclick=globalLaunch;
  // Home recommendations and the older map shortcuts use the same new bank.
@@ -102,7 +106,7 @@
   if(selectedMode==='cbt'){questions=pickBank(pool.filter(q=>q.level===2),10)}
   else if(selectedMode==='weak'||selectedMode==='recommended'){
    questions=ranked.slice(0,10);
-  }else questions=pickBank(pool,10);
+  }else questions=mixedBank(pool,10);
   mode='bank';activeTopic=-3;activeLevel=1;activeLength=questions.length;qIndex=0;results=[];show('quiz');renderQuestion();
  };
 
