@@ -31,9 +31,17 @@
    return svg(115,s+circle(x(d.mark),48,6))
   }
   if(d.type==='dial'){
-   let cx=200,cy=108,r=83,s='<circle cx="200" cy="108" r="83" fill="#fff8e6" stroke="#527b98" stroke-width="2.5"/>';
-   for(let i=0;i<=d.count;i++){let a=(-135+270*i/d.count)*Math.PI/180,rr=i%5===0?r-10:r-5;s+=line(cx+rr*Math.sin(a),cy-rr*Math.cos(a),cx+r*Math.sin(a),cy-r*Math.cos(a));if(i%5===0)s+=text(cx+(r-23)*Math.sin(a),cy+5-(r-23)*Math.cos(a),i*d.step,11)}
-   let a=(-135+270*d.mark/d.count)*Math.PI/180;s+=line(cx,cy,cx+65*Math.sin(a),cy-65*Math.cos(a),'#dc5d50',3)+circle(cx,cy,5)+text(200,210,'g');
+   // A full circular dial. Zero and the maximum share the twelve o'clock tick.
+   const cx=200,cy=111,r=92,point=(i,rad)=>{let a=2*Math.PI*i/d.count;return [cx+rad*Math.sin(a),cy-rad*Math.cos(a)]};
+   let s='<circle cx="200" cy="111" r="98" fill="#a9d3df" stroke="#527b98" stroke-width="2"/><circle cx="200" cy="111" r="91" fill="#fffaf0" stroke="#527b98" stroke-width="1.5"/>';
+   for(let i=0;i<d.count;i++){
+    let major=i%5===0,outer=point(i,90),inner=point(i,major?77:83);
+    s+=line(...inner,...outer,'#35546c',major?2:1.3);
+    if(major&&i!==0){let [x,y]=point(i,62);s+=text(x,y+5,(i*d.step)+'g',13)}
+   }
+   s+=text(cx,43,'0',14)+text(cx,59,(d.count*d.step)+'g',13);
+   let a=2*Math.PI*d.mark/d.count,tip=point(d.mark,79),left=[cx-5*Math.cos(a),cy-5*Math.sin(a)],right=[cx+5*Math.cos(a),cy+5*Math.sin(a)];
+   s+='<path d="M'+left.join(' ')+' L'+tip.join(' ')+' L'+right.join(' ')+' Z" fill="#d94b40"/>'+circle(cx,cy,6,'#d94b40')+circle(cx,cy,2.5,'#fffaf0');
    return svg(222,s)
   }
   if(d.type==='weightbars'){
@@ -146,7 +154,7 @@
    return make('数直線の赤い点が表す数を答えましょう。',ans,'1目盛りは'+step.toLocaleString()+'です。0番目の数字から'+mark+'目盛り進みます',{type:'bigline',start,step,count,mark,labels},'数字のある目盛りの間を数えよう。1目盛りは'+step.toLocaleString()+'です。左はしの'+start.toLocaleString()+'から赤い点まで'+mark+'目盛り進みます。')
   }
   if(k==='weighscale'){
-   let step=10*(1+l),count=20,mark=1+s%19,ans=step*mark;
+   let step=[10,25,50][l],count=20,mark=1+s%19,ans=step*mark;
    return make('はかりの針は何gをさしていますか。',ans,'1目盛りは'+step+'gで、0から'+mark+'目盛りです',{type:'dial',step,count,mark},'となり合う数字の間を見よう。小さい1目盛りは'+step+'gです。0から針まで'+mark+'目盛り数えて、'+step+'×'+mark+'を考えよう。','g')
   }
   if(k==='weightcalc'&&l!==2){
