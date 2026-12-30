@@ -271,10 +271,31 @@
   }
   return null;
  }
+ // Application questions require choosing a relationship or interpreting a situation.
+ function application(k,s){
+  const a=2+s%7,b=2+Math.floor(s/7)%7,c=2+Math.floor(s/49)%5;
+  if(k==='mulstep')return Q('九九の表で、'+a+'のだんの答えが'+(a*b)+'から'+(a*(b+2))+'になりました。かける数はいくつふえましたか。',2,'答えのちがい'+(2*a)+'は、'+a+'が2つ分です');
+  if(k==='times10')return Q('1ふくろに'+a+'こずつ玉が入っています。10ふくろ入った箱が'+b+'箱あります。玉は全部で何こですか。',a*10*b,a+'×10×'+b+'＝'+a*10*b,'こ');
+  if(k==='times0')return Q('1箱に'+a+'この玉を入れます。箱が0箱のときと1箱のときでは、玉の数は何こちがいますか。',a,a+'×1－'+a+'×0＝'+a,'こ');
+  if(k==='mulbox')return Q('同じ数ずつ玉が入った箱が'+b+'箱あります。全部で'+(a*b)+'こです。1箱に何こ入っていますか。',a,a*b+'÷'+b+'＝'+a,'こ');
+  if(k==='divmix')return Q(a*(b+2)+'この玉を'+a+'人で同じ数ずつ分けます。1人が2こずつ使うと、1人分は何こ残りますか。',b,a*(b+2)+'÷'+a+'－2＝'+b,'こ');
+  if(k==='share')return Q(a*b+'まいのカードを'+a+'人で同じ数ずつ分けます。1人がもらった数を2倍すると何まいですか。',b*2,a*b+'÷'+a+'×2＝'+b*2,'まい');
+  if(k==='group')return Q(a*(b+1)+'このあめを'+a+'こずつふくろに入れます。1ふくろを配ると、何ふくろ残りますか。',b,a*(b+1)+'÷'+a+'－1＝'+b,'ふくろ');
+  if(k==='divcheck')return Q(a*b+'÷'+a+'の答えを□とします。たしかめの式は□×'+a+'＝'+a*b+'です。□はいくつですか。',b,a*b+'÷'+a+'＝'+b);
+  if(k==='divten')return Q(a*b*10+'この玉を'+a+'こずつ分けると、'+a*b+'この玉を同じように分けたときの何倍の組ができますか。',10,'わる数は同じで、玉の数が10倍です','倍');
+  if(k==='timeafter'||k==='timebefore'||k==='duration'){
+   let start=8*60+a*5,dt=30+b*5,tm=t=>Math.floor(t/60)+'時'+t%60+'分';
+   if(k==='duration')return Q('午前'+tm(start)+'に出発し、午前'+tm(start+dt)+'に着きました。かかった時間は何分ですか。',dt,'出発から到着までを数えます','分');
+   if(k==='timebefore')return Q('午前'+tm(start+dt)+'に着きました。歩いた時間は'+dt+'分です。出発した時こくは何時何分ですか。',tm(start),'着いた時こくから'+dt+'分もどります');
+   return Q('午前'+tm(start)+'に出発しました。歩くのに'+dt+'分かかりました。着いた時こくは何時何分ですか。',tm(start+dt),'出発時こくに'+dt+'分を足します');
+  }
+  if(k==='factor')return Q('赤は'+(a*5)+'cm、青は'+(a*5*b)+'cmです。青を2本合わせると、赤の何倍ですか。',b*2,'青1本は赤の'+b+'倍なので、2本では'+b*2+'倍です','倍');
+  return null;
+ }
  function basic(k,s){return fractionTask(k,0,s)||curriculumTask(k,0,s)||focused(k,0,s)||make(k,0,s)}
  function standard(k,s){return fractionTask(k,1,s)||curriculumTask(k,1,s)||focused(k,1,s)||make(k,1,s)}
  function topicChallenge(k,s){
-  const focusedTask=fractionTask(k,2,s)||curriculumTask(k,2,s)||focused(k,2,s);if(focusedTask)return focusedTask;
+  const focusedTask=fractionTask(k,2,s)||application(k,s)||curriculumTask(k,2,s)||focused(k,2,s);if(focusedTask)return focusedTask;
   const a=2+s%7,b=2+Math.floor(s/7)%7,c=2+Math.floor(s/49)%5;
   const F=(n,d)=>'〔F'+n+':'+d+'〕',f=(n,d)=>'F'+n+':'+d;
   switch(k){
