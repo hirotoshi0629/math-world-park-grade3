@@ -21,8 +21,8 @@
 .level-panel{margin-top:22px;padding:18px;background:#f0f8fe;border-radius:20px}.level-panel h2{font-size:20px;margin:0 0 12px}.level-buttons{display:flex;gap:8px;flex-wrap:wrap}.level-buttons button{border:2px solid #d4e4ef}.level-panel .primary,.level-panel #unitGacha{margin:6px 8px 6px 0}
 .collect-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0}.collect-card{border:1px solid #d2e3f0;border-radius:16px;padding:10px 4px;background:linear-gradient(145deg,#fff,#edf6fc);display:grid;justify-items:center;gap:4px;text-align:center}.collect-card small{color:#5a7897}.collect-card.locked .collect-art{filter:grayscale(1);opacity:.34}
 .collect-art{display:inline-grid;width:64px;height:64px;place-items:center;border-radius:13px;background:linear-gradient(145deg,#f9fbff,#dbe9f5);border:2px solid #a4b9cc;flex:none;overflow:hidden}
-.collect-art i{display:block;width:60px;height:60px;background-image:var(--sheet);background-size:600px 60px;background-position:var(--pos) 0;background-repeat:no-repeat}
-.rarity-1{border-color:#47aee5;background:linear-gradient(145deg,#ecfbff,#b5dcf6)}.rarity-2{border-color:#d6a42c;background:linear-gradient(145deg,#fff5c3,#f0c574)}
+.collect-art i{display:block;width:60px;height:60px;background-image:var(--sheet);background-size:600px 600px;background-position:var(--x) var(--y);background-repeat:no-repeat}
+
 #drawResult{display:flex;gap:12px;align-items:center;margin:12px 0}#collectionUnit{width:100%;padding:12px;border:2px solid #c8dfef;border-radius:12px;background:white;font:inherit;color:var(--ink)}
 @media(max-width:600px){.collect-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#skillList{grid-template-columns:1fr}}
 
@@ -61,9 +61,11 @@
 <div class="row between"><h1 class="section-title">スタンプ図鑑</h1><button class="quiet" id="collectionBack">マップへ</button></div>
 <p class="section-sub">セットを終えるとコインが1枚もらえるよ。好きな単元のガチャを回そう。</p>
 <label for="collectionUnit">単元をえらぶ</label><select id="collectionUnit"></select>
-<div class="record-summary">コイン <strong id="collectionCoins">0</strong>　・　集めた数 <strong id="collectionProgress">0 / 30</strong></div>
+<div class="record-summary">コイン <strong id="collectionCoins">0</strong>　・　集めた数 <strong id="collectionProgress">0 / 100</strong></div>
 <button class="primary" id="drawStamp">ガチャを1回まわす</button><div id="drawResult" role="status" aria-live="polite"></div>
-<div class="collect-grid" id="collectionGrid"></div><p class="tiny-note">同じスタンプは出ません。レアとレジェンドは色のちがう特別なわくです。</p>
+<div class="collect-grid" id="collectionGrid"></div><div class="row between"><button class="quiet" id="stampPrev">前へ</button><span id="stampPage"></span><button class="quiet" id="stampNext">次へ</button></div>
+<p class="tiny-note">同じスタンプは出ません。絵柄ごとにレア度が決まっています。レジェンドは見つかりにくいよ。</p>
+<details id="legacyPanel"><summary>以前の3Dスタンプ</summary><button class="quiet" id="legacyStamps">この単元の記録を見る</button><div class="collect-grid" id="legacyGrid"></div></details>
 </div></section>
 <button class="quiet" id="openCollection" hidden>スタンプ図鑑</button>
 
@@ -76,7 +78,7 @@
 <script src="question-banks.js"></script>
 <script src="question-engine.js"></script>
 <script src="progress-store.js"></script>
-<script src="curriculum.js"></script><script src="large-bank.js"></script><script src="stamp-names.js"></script>
+<script src="curriculum.js"></script><script src="large-bank.js"></script><script src="stamp-names.js"></script><script src="stamp-catalog.js"></script>
 <script>
 const units=[
 ['九九の表とかけ算','かけ算ファクトリー','九九のきまり、10や0のかけ算、□に入る数'],['わり算','かけ算ファクトリー','分け方、かけ算との関係、答えが10をこえるわり算'],['たし算とひき算の筆算','かけ算ファクトリー','位をそろえた筆算と計算の工夫'],['時こくと時間','くらしの通り','時こく、時間、分、秒'],['一万をこえる数','数の広場','一億までの数、10倍・100倍・1000倍、10でわる'],['表とグラフ','データラボ','表や棒グラフを読んだり、整理したりする'],['たし算とひき算','かけ算ファクトリー','暗算や計算の工夫'],['長さ','くらしの通り','巻尺、kmとm、長さの見積もり'],['あまりのあるわり算','かけ算ファクトリー','あまりの意味と、場面に合った答え方'],['重さ','くらしの通り','g・kg・t、はかり、重さの計算'],['円と球','図形アトリエ','円、中心、半径、直径、球'],['何倍でしょう','くらしの通り','何倍かや、何倍か分かっている数を考える'],['計算のじゅんじょ','かけ算ファクトリー','3つの数のかけ算と、先に計算するまとまり'],['1けたをかけるかけ算の筆算','かけ算ファクトリー','2桁・3桁×1桁、繰り上がり、暗算'],['式と計算','かけ算ファクトリー','数のまとまりを見つけて計算する'],['分数','分数・小数ガーデン','分数の表し方、数直線、同じ分母の計算'],['三角形','図形アトリエ','辺の長さによるなかま分けと、正三角形のしきつめ'],['小数','分数・小数ガーデン','小数の表し方、数直線、たし算とひき算'],['2けたをかけるかけ算の筆算','かけ算ファクトリー','2桁×2桁、3桁×2桁'],['□を使った式','数の広場','場面を□の式に表す']

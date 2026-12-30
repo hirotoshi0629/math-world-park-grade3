@@ -6,19 +6,39 @@
  let topicChoice=-1,levelChoice=1,activeLength=10,activeTopic=-1,activeLevel=1;
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
- const read=()=>{try{let s=JSON.parse(localStorage.getItem('park-collection-v2')||'{}');return {coins:Math.max(0,Number(s.coins)||0),owned:s.owned&&typeof s.owned==='object'?s.owned:{},draws:Number(s.draws)||0}}catch{return {coins:0,owned:{},draws:0}}};
- const save=s=>localStorage.setItem('park-collection-v2',JSON.stringify(s));
- function art(u,id){let item=id%10,r=Math.floor(id/10);return '<span class="collect-art rarity-'+r+'" style="--sheet:url(assets/stamps-u'+(u+1)+'.webp);--pos:'+(-item*60)+'px" aria-hidden="true"><i></i></span>'}
+ const catalog=window.parkStampCatalog.catalog;
+ const read=()=>{try{
+  let raw=localStorage.getItem('park-collection-v3');
+  if(raw){let s=JSON.parse(raw);return {coins:Math.max(0,Number(s.coins)||0),owned:s.owned||{},draws:Number(s.draws)||0}}
+  let old=JSON.parse(localStorage.getItem('park-collection-v2')||'{}');
+  let s={coins:Math.max(0,Number(old.coins)||0),owned:{},draws:0};
+  localStorage.setItem('park-collection-v3',JSON.stringify(s));return s;
+ }catch{return {coins:0,owned:{},draws:0}}};
+ const save=s=>{try{localStorage.setItem('park-collection-v3',JSON.stringify(s))}catch{}};
+ let collectionPage=0;
+ function art(u,id){let x=id%10,y=Math.floor(id/10);return '<span class="collect-art" style="--sheet:url(assets/stamps-v3/u'+(u+1)+'.webp);--x:'+(-x*60)+'px;--y:'+(-y*60)+'px" aria-hidden="true"><i></i></span>'}
  function collection(){
-  const s=read(),u=Number($('collectionUnit')?.value||0);
+  const s=read(),u=Number($('collectionUnit')?.value||0),owned=s.owned[u]||[];
   $('collectionCoins').textContent=s.coins;
-  $('collectionGrid').innerHTML=Array.from({length:30},(_,id)=>{let has=(s.owned[u]||[]).includes(id),name=parkStampNames[u][id%10];return '<div class="collect-card '+(has?'owned':'locked')+'">'+art(u,id)+'<strong>'+(has?esc(name):'？？？')+'</strong><small>'+rarities[Math.floor(id/10)]+'</small></div>'}).join('');
-  $('collectionProgress').textContent=(s.owned[u]||[]).length+' / 30';
-  $('drawStamp').disabled=s.coins<1||(s.owned[u]||[]).length>=30;
-  $('drawStamp').textContent=(s.owned[u]||[]).length>=30?'この図鑑は収集済み':'ガチャを1回まわす';
+  $('collectionGrid').innerHTML=Array.from({length:20},(_,j)=>collectionPage*20+j).map(id=>{
+   let has=owned.includes(id),item=catalog[u][id];return '<div class="collect-card '+(has?'owned':'locked')+'">'+art(u,id)+'<strong>'+(has?esc(item.name):'？？？')+'</strong><small>'+rarities[item.rarity]+'</small></div>'
+  }).join('');
+  $('collectionProgress').textContent=owned.length+' / 100';
+  $('drawStamp').disabled=s.coins<1||owned.length>=100;
+  $('drawStamp').textContent=owned.length>=100?'この図鑑は収集済み':'ガチャを1回まわす';
+  $('stampPage').textContent=(collectionPage+1)+' / 5';
+  $('stampPrev').disabled=collectionPage===0;$('stampNext').disabled=collectionPage===4;
  }
- function openCollection(u=0){$('collectionUnit').value=String(u);collection();show('collectionScreen')}
- function drawStamp(){let s=read(),u=Number($('collectionUnit').value),owned=s.owned[u]||[],left=Array.from({length:30},(_,i)=>i).filter(i=>!owned.includes(i));if(!s.coins||!left.length)return;let weights=left.map(i=>i<10?6:i<20?3:1),pick=Math.random()*weights.reduce((a,b)=>a+b,0),idx=0;while(idx<weights.length-1&&pick>=weights[idx]){pick-=weights[idx];idx++}let id=left[idx];s.coins--;s.draws++;s.owned[u]=[...owned,id];save(s);collection();$('drawResult').innerHTML=art(u,id)+'<strong>'+esc(parkStampNames[u][id%10])+'　'+rarities[Math.floor(id/10)]+' を発見！</strong>';tone(true)}
+ function openCollection(u=0){$('legacyGrid').innerHTML='';$('legacyPanel').open=false;$('collectionUnit').value=String(u);collectionPage=0;$('drawResult').innerHTML='';collection();show('collectionScreen')}
+ function drawStamp(){
+  let s=read(),u=Number($('collectionUnit').value),owned=s.owned[u]||[];
+  let left=catalog[u].filter(item=>!owned.includes(item.id));if(!s.coins||!left.length)return;
+  let weights=left.map(item=>[6,3,1][item.rarity]),pick=Math.random()*weights.reduce((a,b)=>a+b,0),idx=0;
+  while(idx<weights.length-1&&pick>=weights[idx]){pick-=weights[idx];idx++}
+  let item=left[idx];s.coins--;s.draws++;s.owned[u]=[...owned,item.id];save(s);
+  collectionPage=Math.floor(item.id/20);collection();
+  $('drawResult').innerHTML=art(u,item.id)+'<strong>'+esc(item.name)+'　'+rarities[item.rarity]+' を発見！</strong>';tone(true)
+ }
  function chooseTopic(i){topicChoice=i;document.querySelectorAll('[data-topic]').forEach(b=>b.classList.toggle('chosen',Number(b.dataset.topic)===i));$('topicChosen').textContent=i<0?'単元のまとめ':topics[currentUnit][i][0]}
  function unitScreen(i){currentUnit=i;topicChoice=-1;levelChoice=1;$('unitSymbol').innerHTML=icon(units[i][1]);$('unitRegion').textContent=units[i][1];$('unitTitle').textContent=(i+1)+'. '+units[i][0];$('unitDesc').textContent='学びたい内容とむずかしさをえらぼう。';$('skillList').innerHTML=topics[i].map(([name],j)=>'<button class="topic-btn" data-topic="'+j+'">'+esc(name)+'</button>').join('')+'<button class="topic-btn chosen" data-topic="-1">単元のまとめ</button>';document.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>chooseTopic(Number(b.dataset.topic)));show('unit')}
  window.openUnit=unitScreen;
@@ -129,13 +149,21 @@
  };
  $('retryBtn').onclick=()=>mode==='topic'?launch():mode==='global'?globalLaunch():mode==='bank'?window.startQuiz('regular'):window.startQuiz(mode);
  const oldDrawMap=drawMap;
- window.drawMap=function(){oldDrawMap();let s=read(),total=Object.values(s.owned).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0);$('stampCount').textContent='新スタンプ '+total+' / 600';$('stampBookSummary').textContent='以前のスタンプ帳（48種類）';$('homeCollectionLabel').textContent='スタンプ '+total+'/600 →'};
+ window.drawMap=function(){oldDrawMap();let s=read(),total=Object.values(s.owned).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0);$('stampCount').textContent='新スタンプ '+total+' / 2000';$('stampBookSummary').textContent='以前のスタンプ帳（48種類）';$('homeCollectionLabel').textContent='スタンプ '+total+'/2000 →'};
  $('collectionUnit').innerHTML=units.map((u,i)=>'<option value="'+i+'">'+(i+1)+'. '+esc(u[0])+' ・ '+categories[i]+'</option>').join('');
  $('collectionUnit').onchange=collection;$('drawStamp').onclick=drawStamp;$('collectionBack').onclick=()=>{drawMap();show('map')};
  $('openCollection').onclick=()=>openCollection();$('homeCollection').onclick=()=>openCollection();
  $('stampBook').querySelector('summary').textContent='以前のスタンプ帳をひらく';
+ $('legacyStamps').onclick=()=>{
+  let old;try{old=JSON.parse(localStorage.getItem('park-collection-v2')||'{}')}catch{old={}}
+  let u=Number($('collectionUnit').value),ids=[...new Set((old.owned?.[u]||[]).map(i=>i%10))];
+  $('legacyGrid').innerHTML=ids.length?ids.map(i=>'<div class="collect-card"><span class="collect-art" style="--sheet:url(assets/stamps-u'+(u+1)+'.webp);--x:'+(-i*60)+'px;--y:0px"><i style="background-size:600px 60px"></i></span><strong>'+esc(parkStampNames[u][i])+'</strong></div>').join(''):'この単元の以前のスタンプはまだありません。';
+  $('legacyPanel').open=true;
+ };
  $('stampBook').insertAdjacentHTML('beforebegin','<button class="secondary" id="newCollection">3Dスタンプ図鑑・ガチャへ</button>');
  $('newCollection').onclick=()=>openCollection();
- $('collectionUnit').onchange=()=>{$('drawResult').innerHTML='';collection()};
+ $('collectionUnit').onchange=()=>{collectionPage=0;$('drawResult').innerHTML='';collection()};
+ $('stampPrev').onclick=()=>{collectionPage=Math.max(0,collectionPage-1);collection()};
+ $('stampNext').onclick=()=>{collectionPage=Math.min(4,collectionPage+1);collection()};
  drawMap();
 })();
