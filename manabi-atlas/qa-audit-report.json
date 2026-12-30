@@ -1,0 +1,402 @@
+{
+  "total": 40000,
+  "units": [
+    {
+      "unit": 1,
+      "questions": 600,
+      "uniquePrompts": 600,
+      "checkedEquationStatements": 502,
+      "jump": 101,
+      "regular": {
+        "basic": 5,
+        "applied": 2,
+        "cbt": 3,
+        "jump": 1
+      },
+      "cbt": 120,
+      "cbtChoice": 61,
+      "cbtTyped": 59,
+      "cbtApplied": 39
+    },
+    {
+      "unit": 2,
+      "questions": 1800,
+      "uniquePrompts": 1800,
+      "checkedEquationStatements": 2106,
+      "jump": 320,
+      "regular": {
+        "basic": 5,
+        "applied": 2,
+        "cbt": 3,
+        "jump": 1
+      },
+      "cbt": 360,
+      "cbtChoice": 187,
+      "cbtTyped": 173,
+      "cbtApplied": 121
+    },
+    {
+      "unit": 3,
+      "questions": 2500,
+      "uniquePrompts": 2500,
+      "checkedEquationStatements": 2003,
+      "jump": 124,
+      "regular": {
+        "basic": 5,
+        "applied": 2,
+        "cbt": 3,
+        "jump": 1
+      },
+      "cbt": 500,
+      "cbtChoice": 252,
+      "cbtTyped": 248,
+      "cbtApplied": 165
+    },
+    {
+      "unit": 4,
+      "questions": 2000,
+      "uniquePrompts": 2000,
+      "checkedEquationStatements": 673,
+      "jump": 396,
+      "regular": {
+        "basic": 5,
+        "applied": 2,
+        "cbt": 3,
+        "jump": 1
+      },
+      "cbt": 400,
+      "cbtChoice": 186,
+      "cbtTyped": 214,
+      "cbtApplied": 144
+    },
+    {
+      "unit": 5,
+      "questions": 2400,
+      "uniquePrompts": 2400,
+      "checkedEquationStatements": 1459,
+      "jump": 360,
+      "regular": {
+        "basic": 5,
+        "applied": 2,
+        "cbt": 3,
+        "jump": 1
+      },
+      "cbt": 480,
+      "cbtChoice": 243,
+      "cbtTyped": 237,
+      "cbtApplied": 156
+    },
+    {
+      "unit": 6,
+      "questions": 2000,
+      "uniquePrompts": 2000,
+      "checkedEquationStatements": 1942,
+      "jump": 335,
+      "regular": {
+        "basic": 5,
+        "applied": 2,
+        "cbt": 3,
+        "jump": 1
+      },
+      "cbt": 400,
+      "cbtChoice": 200,
+      "cbtTyped": 200,
+      "cbtApplied": 132
+    },
+    {
+      "unit": 7,
+      "questions": 2600,
+      "uniquePrompts": 2600,
+      "checkedEquationStatements": 3201,
+      "jump": 428,
+      "regular": {
+        "basic": 5,
+        "applied": 2,
+        "cbt": 3,
+        "jump": 1
+      },
+      "cbt": 520,
+      "cbtChoice": 262,
+      "cbtTyped": 258,
+      "cbtApplied": 173
+    },
+    {
+      "unit": 8,
+      "questions": 2400,
+      "uniquePrompts": 2400,
+      "checkedEquationStatements": 2579,
+      "jump": 390,
+      "regular": {
+        "basic": 5,
+        "applied": 2,
+        "cbt": 3,
+        "jump": 1
+      },
+      "cbt": 480,
+      "cbtChoice": 164,
+      "cbtTyped": 316,
+      "cbtApplied": 159
+    },
+    {
+      "unit": 9,
+      "questions": 2000,
+      "uniquePrompts": 2000,
+      "checkedEquationStatements": 783,
+      "jump": 231,
+      "regular": {
+        "basic": 5,
+        "applied": 2,
+        "cbt": 3,
+        "jump": 1
+      },
+      "cbt": 400,
+      "cbtChoice": 197,
+      "cbtTyped": 203,
+      "cbtApplied": 122
+    },
+    {
+      "unit": 10,
+      "questions": 2200,
+      "uniquePrompts": 2200,
+      "checkedEquationStatements": 1482,
+      "jump": 436,
+      "regular": {
+        "basic": 5,
+        "applied": 2,
+        "cbt": 3,
+        "jump": 1
+      },
+      "cbt": 440,
+      "cbtChoice": 129,
+      "cbtTyped": 311,
+      "cbtApplied": 156
+    },
+    {
+      "unit": 11,
+      "questions": 300,
+      "uniquePrompts": 300,
+      "checkedEquationStatements": 255,
+      "jump": 34,
+      "regular": {
+        "basic": 5,
+        "applied": 2,
+        "cbt": 3,
+        "jump": 1
+      },
+      "cbt": 37,
+      "cbtChoice": 20,
+      "cbtTyped": 17,
+      "cbtApplied": 10
+    },
+    {
+      "unit": 12,
+      "questions": 2200,
+      "uniquePrompts": 2200,
+      "checkedEquationStatements": 2389,
+      "jump": 70,
+      "regular": {
+        "basic": 5,
+        "applied": 2,
+        "cbt": 3,
+        "jump": 1
+      },
+      "cbt": 440,
+      "cbtChoice": 217,
+      "cbtTyped": 223,
+      "cbtApplied": 119
+    },
+    {
+      "unit": 13,
+      "questions": 2000,
+      "uniquePrompts": 2000,
+      "checkedEquationStatements": 2500,
+      "jump": 368,
+      "regular": {
+        "basic": 5,
+        "applied": 2,
+        "cbt": 3,
+        "jump": 1
+      },
+      "cbt": 400,
+      "cbtChoice": 202,
+      "cbtTyped": 198,
+      "cbtApplied": 138
+    },
+    {
+      "unit": 14,
+      "questions": 2600,
+      "uniquePrompts": 2600,
+      "checkedEquationStatements": 2599,
+      "jump": 130,
+      "regular": {
+        "basic": 5,
+        "applied": 2,
+        "cbt": 3,
+        "jump": 1
+      },
+      "cbt": 520,
+      "cbtChoice": 267,
+      "cbtTyped": 253,
+      "cbtApplied": 176
+    },
+    {
+      "unit": 15,
+      "questions": 2000,
+      "uniquePrompts": 2000,
+      "checkedEquationStatements": 2002,
+      "jump": 284,
+      "regular": {
+        "basic": 5,
+        "applied": 2,
+        "cbt": 3,
+        "jump": 1
+      },
+      "cbt": 300,
+      "cbtChoice": 150,
+      "cbtTyped": 150,
+      "cbtApplied": 94
+    },
+    {
+      "unit": 16,
+      "questions": 600,
+      "uniquePrompts": 600,
+      "checkedEquationStatements": 1,
+      "jump": 65,
+      "regular": {
+        "basic": 5,
+        "applied": 2,
+        "cbt": 3,
+        "jump": 1
+      },
+      "cbt": 90,
+      "cbtChoice": 46,
+      "cbtTyped": 44,
+      "cbtApplied": 86
+    },
+    {
+      "unit": 17,
+      "questions": 1000,
+      "uniquePrompts": 1000,
+      "checkedEquationStatements": 251,
+      "jump": 188,
+      "regular": {
+        "basic": 5,
+        "applied": 2,
+        "cbt": 3,
+        "jump": 1
+      },
+      "cbt": 200,
+      "cbtChoice": 61,
+      "cbtTyped": 139,
+      "cbtApplied": 63
+    },
+    {
+      "unit": 18,
+      "questions": 2800,
+      "uniquePrompts": 2800,
+      "checkedEquationStatements": 712,
+      "jump": 518,
+      "regular": {
+        "basic": 5,
+        "applied": 2,
+        "cbt": 3,
+        "jump": 1
+      },
+      "cbt": 560,
+      "cbtChoice": 191,
+      "cbtTyped": 369,
+      "cbtApplied": 186
+    },
+    {
+      "unit": 19,
+      "questions": 3000,
+      "uniquePrompts": 3000,
+      "checkedEquationStatements": 2678,
+      "jump": 491,
+      "regular": {
+        "basic": 5,
+        "applied": 2,
+        "cbt": 3,
+        "jump": 1
+      },
+      "cbt": 600,
+      "cbtChoice": 300,
+      "cbtTyped": 300,
+      "cbtApplied": 199
+    },
+    {
+      "unit": 20,
+      "questions": 3000,
+      "uniquePrompts": 3000,
+      "checkedEquationStatements": 2100,
+      "jump": 348,
+      "regular": {
+        "basic": 5,
+        "applied": 2,
+        "cbt": 3,
+        "jump": 1
+      },
+      "cbt": 600,
+      "cbtChoice": 301,
+      "cbtTyped": 299,
+      "cbtApplied": 177
+    }
+  ],
+  "kinds": {
+    "basic": 24205,
+    "applied": 7948,
+    "cbt": 7847
+  },
+  "tiers": {
+    "jump": 5617
+  },
+  "phraseFlags": [],
+  "scopeFlags": [],
+  "answerIssues": [],
+  "explanationAnswerFlags": [],
+  "directEquationChecks": 6718,
+  "directEquationIssues": [],
+  "sessionAuditFailures": [],
+  "choiceBalanceFailures": [],
+  "choiceOrderFailures": [],
+  "answerModePromptFailures": [],
+  "answerFormatChoices": {
+    "time": 140,
+    "remainder": 200,
+    "packedRemainder": 0
+  },
+  "rolloverAudit": {
+    "finalUnseenPreserved": true,
+    "lastSessionHasNoDuplicates": true,
+    "poolExhaustionStartsNewCycle": true
+  },
+  "progressAudit": {
+    "countsOnlyThisUnit": true,
+    "accuracyRoundedCorrectly": true,
+    "poolSizeCorrect": true
+  },
+  "feedbackAudit": {
+    "choiceShowsAnswerText": true,
+    "fractionUsesStackableMarkup": true,
+    "bareFractionChoiceTokensAreRenderedVertically": true,
+    "fractionCbtHasReasoningAndInputFormats": true,
+    "unitIsIncluded": true,
+    "alreadyIncludedUnitIsNotRepeated": true
+  },
+  "persistenceAudit": {
+    "migratesLegacyRecords": true,
+    "updatesOnlyQuestionCount": true,
+    "storesCompactPerUnitData": true,
+    "legacyChars": 199991,
+    "compactChars": 34010,
+    "reductionPercent": 83
+  },
+  "compositeInputAudit": {
+    "remainderParts": true,
+    "lengthParts": true,
+    "massParts": true,
+    "timeParts": true,
+    "contextParts": true,
+    "ordinaryTextStaysText": true
+  }
+}

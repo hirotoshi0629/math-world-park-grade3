@@ -396,7 +396,8 @@
   root.parkCurriculum[u].forEach(([skill,k],topic)=>{
    for(let level=0;level<3;level++)for(let s=0;s<245;s++){
     const base=level===2?topicChallenge(k,s):level===1?standard(k,s):basic(k,s);
-    const q=base&&illustrated(k,level,s,base);
+    const original=base&&illustrated(k,level,s,base);
+    const q=original&&root.atlasVisualize?root.atlasVisualize(k,level,s,original):original;
     if(!q||!q.prompt||!q.answer)continue;
     const signature=q.prompt.normalize('NFKC').replace(/\s/g,'')+JSON.stringify(q.diagram||null);
     const tag=topic+':'+level;

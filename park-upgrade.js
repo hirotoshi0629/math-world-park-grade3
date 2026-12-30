@@ -8,7 +8,7 @@
  }catch{return {coins:0,owned:{},draws:0}}};
  const save=s=>{try{localStorage.setItem('park-collection-v3',JSON.stringify(s))}catch{}};
  const catalog=window.parkStampCatalog.catalog;
- let page=0,filter=0,topic=-1,level=1,collectionUnit=0,globalRun=false;
+ let page=0,filter=0,topic=null,level=1,collectionUnit=0,globalRun=false;
  // Keep each rarity together in the catalogue, independent of image position.
  const sorted=u=>[...catalog[u]].sort((a,b)=>a.rarity-b.rarity||a.id-b.id);
  function art(u,id){let x=id%10,y=Math.floor(id/10);return '<span class="collect-art" style="--sheet:url(assets/stamps-v5/u'+(u+1)+'.webp);--x:'+(-x*60)+'px;--y:'+(-y*60)+'px" aria-hidden="true"><i></i></span>'}
@@ -43,12 +43,12 @@
  $('drawStamp').onclick=drawStamp;$('collectionBack').onclick=()=>{drawMap();show('map')};
  $('homeCollection').onclick=()=>openCollection();$('openCollection').onclick=()=>openCollection();
  const oldOpen=window.openUnit;
- document.querySelector('#unit .mode-grid').outerHTML='<div class="level-panel"><h2>むずかしさをえらぼう</h2><div class="level-buttons">'+['やさしい','ふつう','むずかしい'].map((x,i)=>'<button class="quiet" data-level="'+i+'">'+x+'</button>').join('')+'</div><p>えらんだ内容　<strong id="topicChosen">単元のまとめ</strong></p><button class="primary" id="topicStart">問題にチャレンジ</button><button class="quiet" id="unitGacha">この単元のスタンプ帳</button></div>';
- function chooseTopic(i){topic=i;document.querySelectorAll('[data-topic]').forEach(b=>b.classList.toggle('chosen',+b.dataset.topic===i));$('topicChosen').textContent=i<0?'単元のまとめ（20問）':topics[currentUnit][i][0]}
+ document.querySelector('#unit .mode-grid').outerHTML='<div class="level-panel"><h2>むずかしさをえらぼう</h2><div class="level-buttons">'+['やさしい','ふつう','むずかしい'].map((x,i)=>'<button class="quiet" data-level="'+i+'">'+x+'</button>').join('')+'</div><p>えらんだ内容　<strong id="topicChosen">まだえらんでいません</strong></p><button class="primary" id="topicStart" disabled>問題にチャレンジ</button><button class="quiet" id="unitGacha">この単元のスタンプ帳</button></div>';
+ function chooseTopic(i){topic=i;document.querySelectorAll('[data-topic]').forEach(b=>b.classList.toggle('chosen',+b.dataset.topic===i));$('topicChosen').textContent=i<0?'単元のまとめ（20問）':topics[currentUnit][i][0];$('topicStart').disabled=false}
  window.openUnit=function(u){
-  currentUnit=u;topic=-1;level=1;$('unitSymbol').innerHTML=icon(units[u][1]);$('unitRegion').textContent=units[u][1];$('unitTitle').textContent=(u+1)+'. '+units[u][0];$('unitDesc').textContent='学びたい内容とむずかしさをえらぼう。';
-  $('skillList').innerHTML=topics[u].map(([name],i)=>'<button class="topic-btn" data-topic="'+i+'">'+esc(name)+'</button>').join('')+'<button class="topic-btn" data-topic="-1">単元のまとめ（20問）</button>';
-  document.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>chooseTopic(+b.dataset.topic));chooseTopic(-1);
+  currentUnit=u;topic=null;level=1;$('unitSymbol').innerHTML=icon(units[u][1]);$('unitRegion').textContent='';$('unitTitle').textContent=(u+1)+'. '+units[u][0];$('unitDesc').textContent='学びたい内容とむずかしさをえらぼう。';
+  $('skillList').innerHTML=topics[u].map(([name],i)=>'<button class="topic-btn" data-topic="'+i+'">'+esc(name)+'<span class="topic-page">'+esc(atlasPageLabel(u,i))+'</span></button>').join('')+'<button class="topic-btn" data-topic="-1">単元のまとめ（20問）</button>';
+  document.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>chooseTopic(+b.dataset.topic));$('topicChosen').textContent='まだえらんでいません';$('topicStart').disabled=true;
   document.querySelectorAll('[data-level]').forEach(b=>b.classList.toggle('chosen',+b.dataset.level===1));show('unit')
  };
  document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{level=+b.dataset.level;document.querySelectorAll('[data-level]').forEach(x=>x.classList.toggle('chosen',x===b))});
@@ -61,6 +61,7 @@
  }
  function launch(){
   mode='park4';globalRun=false;const bank=parkBank.generateUnit(currentUnit);
+  if(topic===null)return;
   if(topic>=0)questions=pick(bank.filter(q=>tag(q,topic,level)),10);
   else{
    const selected=[],used=new Set(),n=topics[currentUnit].length;
@@ -85,7 +86,7 @@
  const oldRender=renderQuestion;
  window.renderQuestion=function(){
   const q=questions[qIndex];if(!q)return;if(globalRun)currentUnit=q.bankUnit;oldRender();
-  if(q.diagram){$('qVisual').hidden=false;$('qVisual').innerHTML=diagram(q.diagram)}
+  if(q.diagram){$('qVisual').hidden=false;$('qVisual').innerHTML=window.atlasDiagram(q.diagram)}
   $('quizUnit').textContent=units[currentUnit][0]+' ・ '+(topic<0?'単元のまとめ':q.skill)+' ・ '+['やさしい','ふつう','むずかしい'][level];
   $('qType').textContent=topic<0?'単元のまとめ': ['基本','標準','応用'][level];
   $('questionCount').textContent=(qIndex+1)+' / '+questions.length;$('progressBar').style.width=(qIndex+1)/questions.length*100+'%';
@@ -106,11 +107,10 @@
  window.drawMap=function(){
   const s=read(),total=Object.values(s.owned).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0);
   $('stampCount').textContent='スタンプ '+total+' / 2000';$('homeCollectionLabel').textContent='スタンプ帳をひらく →';
-  $('regions').innerHTML=['すべて',...regions].map(r=>'<button class="area-tab '+((selectedRegion||'すべて')===r?'chosen':'')+'" data-area="'+esc(r)+'">'+esc(r)+'</button>').join('');
-  document.querySelectorAll('[data-area]').forEach(b=>b.onclick=()=>{selectedRegion=b.dataset.area==='すべて'?null:b.dataset.area;drawMap()});
-  $('areaHeading').textContent=selectedRegion?selectedRegion+'の単元':'全20単元';
-  $('showAllUnits').hidden=!selectedRegion;
-  $('units').innerHTML=units.map((u,i)=>{if(selectedRegion&&u[1]!==selectedRegion)return '';return '<button class="unit-card" data-unit="'+i+'"><span class="unit-num">単元 '+(i+1)+'</span><strong>'+esc(u[0])+'</strong><span class="unit-tag">'+esc(u[1])+'</span></button>'}).join('');
+  $('regions').innerHTML='';$('regions').hidden=true;
+  $('areaHeading').textContent='単元をえらぼう';$('showAllUnits').hidden=true;
+  $('units').classList.add('atlas-unit-list');
+  $('units').innerHTML=units.map((u,i)=>'<button class="unit-card" data-unit="'+i+'"><span class="unit-num">単元 '+(i+1)+'</span><strong>'+esc(u[0])+'</strong><span class="unit-tag">'+atlasPageLabel(i,0).split(' p.')[0]+'巻</span></button>').join('');
   document.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>openUnit(+b.dataset.unit));
  };
  $('showAllUnits').onclick=()=>{selectedRegion=null;drawMap()};
