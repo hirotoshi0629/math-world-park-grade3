@@ -94,13 +94,15 @@ body,button,input,select,textarea,svg text,.mass-unit,.frac,.fraction-entry{font
 
 <section class="screen" id="collectionScreen"><div class="panel">
 <div class="row between"><h1 class="section-title">スタンプ図鑑</h1><button class="quiet" id="collectionBack">マップへ</button></div>
-<p class="section-sub">単元のまとめを終えるとコインが2枚、そのほかの練習を終えると1枚もらえるよ。好きな単元のガチャを回そう。</p>
+<p class="section-sub">正答率70％以上で、選んだ難しさのコインがもらえるよ。単元のまとめは2枚、そのほかは1枚だよ。</p>
 <label for="collectionUnit">単元をえらぶ</label><select id="collectionUnit"></select>
-<div class="record-summary">コイン <strong id="collectionCoins">0</strong>　・　集めた数 <strong id="collectionProgress">0 / 100</strong></div>
+<div class="record-summary" id="coinBalances">コイン <strong id="collectionCoins">0</strong>　・　集めた数 <strong id="collectionProgress">0 / 100</strong></div>
+<label for="gachaLevel">使うコイン</label> <select id="gachaLevel"><option value="0">やさしいコイン</option><option value="1">ふつうコイン</option><option value="2">むずかしいコイン</option></select>
+<p class="tiny-note" id="gachaPoolInfo"></p>
 <button class="primary" id="drawStamp">ガチャを1回まわす</button><div id="drawResult" role="status" aria-live="polite"></div>
 <p class="tiny-note">集めたスタンプを押すと、大きく見られるよ。</p>
 <div class="collect-grid" id="collectionGrid"></div><div class="row between"><button class="quiet" id="stampPrev">前へ</button><span id="stampPage"></span><button class="quiet" id="stampNext">次へ</button></div>
-<p class="tiny-note">同じスタンプは出ません。絵柄ごとにレア度が決まっています。レジェンドは見つかりにくいよ。</p>
+<p class="tiny-note">やさしいコインで50種類、ふつうコインで30種類、むずかしいコインで20種類のスタンプを集められるよ。同じスタンプは出ません。レジェンドは見つかりにくいよ。</p>
 
 </div></section>
 <button class="quiet" id="openCollection" hidden>スタンプ図鑑</button>
@@ -197,7 +199,8 @@ canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);
 <script src="atlas-level-review.js?v=topic-fix-6"></script>
 <script src="atlas-reasoning-extra.js?v=reasoning-1"></script>
 <script src="atlas-reasoning.js?v=reasoning-2"></script>
-<script src="park-upgrade.js?v=free-levels-1"></script>
+<script src="atlas-reward-rules.js?v=1"></script>
+<script src="park-upgrade.js?v=reward-70-2"></script>
 <script src="atlas-large-numbers-final.js?v=large-line-2"></script>
 <script src="atlas-number-line-display.js?v=fraction-topic-5"></script>
 </body>

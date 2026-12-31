@@ -9,6 +9,8 @@
  const save=s=>{try{localStorage.setItem('park-collection-v3',JSON.stringify(s))}catch{}};
  // Keep all original IDs and the rarity assigned to each illustration.
  const catalog=window.parkStampCatalog.catalog;
+ const rewards=window.atlasRewardRules, stampLevels=catalog.map(rewards.stampLevels);
+ let gachaLevel=0,sessionReward=null;
  let page=0,filter=0,topic=null,level=0,collectionUnit=0,globalRun=false;
  const progressKey='atlas-difficulty-v1';
  const levelNames=['やさしい','ふつう','むずかしい'];
@@ -74,14 +76,17 @@
  function collection(){
   const s=read(),u=collectionUnit,owned=(s.owned[u]||[]).filter(id=>catalog[u].some(x=>x.id===id)),items=sorted(u).filter(x=>filter===0||x.rarity===filter-1);
   const pages=Math.ceil(items.length/20);page=Math.max(0,Math.min(page,pages-1));
-  $('collectionCoins').textContent=s.coins;$('collectionProgress').textContent=owned.length+' / 100';
+  const balances=rewards.balances(s);
+  $('coinBalances').innerHTML=rewards.coinNames.map((n,i)=>esc(n)+' <strong>'+balances[i]+'</strong>').join('　・　')+'　・　集めた数 <strong>'+owned.length+' / 100</strong>';
+  const available=catalog[u].filter(x=>stampLevels[u][x.id]===gachaLevel&&!owned.includes(x.id)).length;
+  $('gachaPoolInfo').textContent=rewards.names[gachaLevel]+'のスタンプ　残り '+available+'種類';
   $('collectionGrid').innerHTML=items.slice(page*20,page*20+20).map(item=>{
-   let has=owned.includes(item.id),tag=has?'button':'div';return '<'+tag+(has?' type="button" data-stamp="'+item.id+'" aria-label="'+esc(item.name)+'を大きく見る"':'')+' class="collect-card '+(has?'owned':'locked')+'">'+(has?art(u,item.id):mystery())+'<strong>'+(has?esc(item.name):'未発見')+'</strong><small>'+rarity[item.rarity]+'</small>'+(has?'<span class="stamp-zoom-label">大きく見る</span>':'')+'</'+tag+'>'
+   let has=owned.includes(item.id),tag=has?'button':'div';return '<'+tag+(has?' type="button" data-stamp="'+item.id+'" aria-label="'+esc(item.name)+'を大きく見る"':'')+' class="collect-card '+(has?'owned':'locked')+'">'+(has?art(u,item.id):mystery())+'<strong>'+(has?esc(item.name):'未発見')+'</strong><small>'+rarity[item.rarity]+' ・ '+rewards.names[stampLevels[u][item.id]]+'</small>'+(has?'<span class="stamp-zoom-label">大きく見る</span>':'')+'</'+tag+'>'
   }).join('');
   $('collectionGrid').querySelectorAll('button[data-stamp]').forEach(b=>{b.onclick=()=>showStamp(Number(b.dataset.stamp),b)});
   $('stampPage').textContent=(page+1)+' / '+pages;$('stampPrev').disabled=page===0;$('stampNext').disabled=page>=pages-1;
-  $('drawStamp').disabled=+s.coins<1||owned.length>=catalog[u].length;
-  $('drawStamp').textContent=owned.length>=catalog[u].length?'この図鑑は収集済み':'ガチャを1回まわす';
+  $('drawStamp').disabled=balances[gachaLevel]<1||available===0;
+  $('drawStamp').textContent=available===0?'この難しさのスタンプは収集済み':balances[gachaLevel]<1?'コインが足りません':'ガチャを1回まわす';
   document.querySelectorAll('[data-rarity]').forEach(b=>b.classList.toggle('chosen',+b.dataset.rarity===filter));
  }
  // A regular overlay works with mouse, touch and keyboard without relying
@@ -102,7 +107,7 @@
   artwork.style.backgroundPosition=a.x+'% '+a.y+'%';
   artwork.setAttribute('aria-label',item.name);
   detail.querySelector('h2').textContent=item.name;
-  detail.querySelector('p').textContent=categories[collectionUnit]+' ・ '+rarity[item.rarity];
+  detail.querySelector('p').textContent=categories[collectionUnit]+' ・ '+rarity[item.rarity]+' ・ '+rewards.names[stampLevels[collectionUnit][id]];
   returnFocus=trigger;previousOverflow=document.body.style.overflow;
   detail.hidden=false;document.body.style.overflow='hidden';closeButton.focus();
  }
@@ -118,7 +123,7 @@
   if(e.key==='Escape'){e.preventDefault();closeStamp()}
   if(e.key==='Tab'){e.preventDefault();closeButton.focus()}
  });
- function openCollection(u=0){collectionUnit=u;page=0;filter=0;$('collectionUnit').value=String(u);$('drawResult').innerHTML='';collection();show('collectionScreen')}
+ function openCollection(u=0){collectionUnit=u;page=0;filter=0;gachaLevel=0;$('gachaLevel').value='0';$('collectionUnit').value=String(u);$('drawResult').innerHTML='';collection();show('collectionScreen')}
  // The draw is saved before the animation starts so refreshing cannot spend a coin twice.
  const gachaStage=document.createElement('div');
  gachaStage.className='gacha-stage';gachaStage.hidden=true;
@@ -185,11 +190,11 @@
  });
  function drawStamp(){
   if(gachaRun)return;
-  const s=read(),u=collectionUnit,owned=s.owned[u]||[],left=catalog[u].filter(x=>!owned.includes(x.id));
-  if(!s.coins||!left.length)return;
+  const s=read(),u=collectionUnit,owned=s.owned[u]||[],left=catalog[u].filter(x=>!owned.includes(x.id)&&stampLevels[u][x.id]===gachaLevel);
+  if(!left.length||!rewards.spend(s,gachaLevel))return;
   let weights=left.map(x=>[6,3,1][x.rarity]),p=Math.random()*weights.reduce((a,b)=>a+b,0),i=0;
   while(i<weights.length-1&&p>=weights[i]){p-=weights[i];i++}
-  let item=left[i];s.coins--;s.draws++;s.owned[u]=[...owned,item.id];save(s);filter=0;page=Math.floor(sorted(u).findIndex(x=>x.id===item.id)/20);collection();
+  let item=left[i];s.draws=(Number(s.draws)||0)+1;s.owned[u]=[...owned,item.id];save(s);filter=0;page=Math.floor(sorted(u).findIndex(x=>x.id===item.id)/20);collection();
   $('drawResult').innerHTML='';
   gachaStage.className='gacha-stage spinning';delete gachaStage.dataset.rarity;
   gachaStage.querySelector('#gachaTitle').textContent='ガチャをまわすよ！';
@@ -212,6 +217,7 @@
  $('collectionGrid').insertAdjacentHTML('beforebegin','<div class="level-buttons rarity-filters">'+['すべて','ノーマル','レア','レジェンド'].map((x,i)=>'<button class="quiet" data-rarity="'+i+'">'+x+'</button>').join('')+'</div>');
  document.querySelectorAll('[data-rarity]').forEach(b=>b.onclick=()=>{filter=+b.dataset.rarity;page=0;collection()});
  $('stampPrev').onclick=()=>{page--;collection()};$('stampNext').onclick=()=>{page++;collection()};
+ $('gachaLevel').onchange=()=>{gachaLevel=Number($('gachaLevel').value);collection()};
  $('drawStamp').onclick=drawStamp;$('collectionBack').onclick=()=>{drawMap();show('map')};
  $('homeCollection').onclick=()=>openCollection();$('openCollection').onclick=()=>openCollection();
  const oldOpen=window.openUnit;
@@ -282,7 +288,7 @@
   const count=topic<0?20:10;
   for(const q of pick(ordinary.filter(q=>!used.has(q.id)),count-selected.length))take(q);
   questions=shuffle(selected);
-  qIndex=0;results=[];show('quiz');renderQuestion()
+  qIndex=0;results=[];sessionReward=null;show('quiz');renderQuestion()
  }
  $('topicStart').onclick=launch;
  function diagram(d){
@@ -313,7 +319,17 @@
   $('correctTypes').textContent=new Set(results.filter(r=>r.correct).map(r=>r.skill)).size;
   $('typeBreakdown').innerHTML='';$('resultDetails').innerHTML=[...new Set(results.map(r=>r.skill))].map(k=>{let r=results.filter(x=>x.skill===k);return '<div class="status-item"><span>'+esc(k)+'</span><span>'+r.filter(x=>x.correct).length+'/'+r.length+'問正解</span></div>'}).join('');
   document.querySelector('#results h1').textContent=questions.length+'問、おつかれさま！';document.querySelector('#results .summary-grid .stat:last-child strong').textContent=questions.length;
-  if(results.length===questions.length){let s=read();const reward=topic<0&&!globalRun?2:1;s.coins+=reward;save(s);$('challengeReward').innerHTML=(newlyUnlocked?'<p><strong>'+levelNames[Math.min(2,level+1)]+'が選べるようになったよ！</strong></p>':'')+'<strong>ガチャコインを'+reward+'枚もらったよ！</strong><button class="primary" id="resultGacha">スタンプガチャへ</button>';$('resultGacha').onclick=()=>openCollection(currentUnit)}
+  if(results.length===questions.length){
+   if(sessionReward===null){
+    sessionReward=rewards.reward(score,questions.length,topic<0&&!globalRun);
+    if(sessionReward){const s=read();rewards.credit(s,level,sessionReward);save(s)}
+   }
+   const amount=sessionReward;
+   $('challengeReward').innerHTML=amount
+    ?'<strong>'+rewards.coinNames[level]+'を'+amount+'枚もらったよ！</strong><button class="primary" id="resultGacha">スタンプガチャへ</button>'
+    :'<strong>今回はコインはありません。</strong><p>正答率70％以上でコインがもらえるよ。解説を見て、もう一度挑戦しよう。</p>';
+   if(amount)$('resultGacha').onclick=()=>{openCollection(currentUnit);gachaLevel=level;$('gachaLevel').value=String(level);collection()};
+  }
   $('challengeReward').classList.add('show');show('results')
  };
  $('retryBtn').onclick=()=>globalRun?launchGlobal():launch();
@@ -336,7 +352,7 @@
    let bank=parkBank.generateUnit(u),l=0;
    return {...pick(bank.filter(q=>q.tags.some(t=>t.endsWith(':'+l))),1)[0],bankUnit:u};
   });
-  qIndex=0;results=[];show('quiz');renderQuestion()
+  qIndex=0;results=[];sessionReward=null;show('quiz');renderQuestion()
  }
  window.startQuiz=function(m='regular'){
   if(m==='global'||m==='parkGlobal'){launchGlobal();return}
