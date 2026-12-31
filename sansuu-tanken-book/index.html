@@ -66,6 +66,13 @@ body,button,input,select,textarea,svg text,.mass-unit,.frac,.fraction-entry{font
 <link rel="stylesheet" href="atlas-stamp-images.css?v=1">
 <link rel="stylesheet" href="atlas-quiz-actions.css?v=1">
 <link rel="stylesheet" href="atlas-uniform-type.css?v=1">
+<style>
+.coin-picker{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:16px 0}
+.coin-picker label{font-size:20px}
+#gachaLevel{font-size:22px;min-height:56px;min-width:min(300px,100%);max-width:100%;padding:10px 40px 10px 16px;border:2px solid #76a9c4;border-radius:12px;background-color:#fff;color:#24375b;cursor:pointer}
+#gachaLevel:focus-visible{outline:3px solid #2789c7;outline-offset:2px}
+@media(max-width:480px){.coin-picker{align-items:stretch;flex-direction:column;gap:6px}#gachaLevel{width:100%}}
+</style>
 </head>
 <body>
 <div class="shell">
@@ -101,7 +108,7 @@ body,button,input,select,textarea,svg text,.mass-unit,.frac,.fraction-entry{font
 <p class="section-sub">正答率70％以上で、選んだ難しさのコインがもらえるよ。単元のまとめは2枚、そのほかは1枚だよ。</p>
 <label for="collectionUnit">単元をえらぶ</label><select id="collectionUnit"></select>
 <div class="record-summary" id="coinBalances">コイン <strong id="collectionCoins">0</strong>　・　集めた数 <strong id="collectionProgress">0 / 100</strong></div>
-<label for="gachaLevel">使うコイン</label> <select id="gachaLevel"><option value="0">やさしいコイン</option><option value="1">ふつうコイン</option><option value="2">むずかしいコイン</option></select>
+<div class="coin-picker"><label for="gachaLevel">使うコイン</label><select id="gachaLevel"><option value="0">やさしいコイン</option><option value="1">ふつうコイン</option><option value="2">むずかしいコイン</option></select></div>
 <p class="tiny-note" id="gachaPoolInfo"></p>
 <button class="primary" id="drawStamp">ガチャを1回まわす</button><div id="drawResult" role="status" aria-live="polite"></div>
 <p class="tiny-note">集めたスタンプを押すと、大きく見られるよ。</p>
