@@ -7,26 +7,47 @@
  const txt=(x,y,s,size=15)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+size+'" fill="#294e6c">'+esc(s)+'</text>';
  const path=(d,color='#527b98',w=2)=>'<path d="'+d+'" stroke="'+color+'" stroke-width="'+w+'" fill="none"/>';
  const oldDiagram=root.atlasDiagram;
+ // Enlarge the actual vector drawing for close reading, including on touch screens.
+ if(typeof document!=='undefined'){
+  document.addEventListener('click',function(event){
+   const button=event.target.closest?.('.length-zoom');
+   if(!button)return;
+   const drawing=button.previousElementSibling;
+   if(!drawing?.matches('svg.length-measure-diagram'))return;
+   let dialog=document.getElementById('length-zoom-dialog');
+   if(!dialog){
+    dialog=document.createElement('dialog');
+    dialog.id='length-zoom-dialog';
+    dialog.style.cssText='width:min(94vw,1000px);max-width:94vw;border:2px solid #b7d5e5;border-radius:18px;padding:18px;background:#f2f8fc;color:#294e6c';
+    dialog.innerHTML='<div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button type="button" class="quiet">閉じる</button></div><div class="length-zoom-content"></div>';
+    dialog.querySelector('button').addEventListener('click',()=>dialog.close());
+    document.body.appendChild(dialog);
+   }
+   const copy=drawing.cloneNode(true);
+   copy.style.cssText='display:block;width:100%;height:auto;max-height:70vh';
+   dialog.querySelector('.length-zoom-content').replaceChildren(copy);
+   if(typeof dialog.showModal==='function')dialog.showModal();
+  });
+ }
  root.atlasDiagram=function(d){
   if(!d)return '';
   if(d.type==='lengthString'){
-   const max=100, X=v=>27+346*v/max;
-   let s='<rect x="27" y="63" width="346" height="42" rx="3" fill="#fff0b9" stroke="#b89542"/>';
+   const max=50, X=v=>30+540*v/max;
+   let s='<rect x="30" y="100" width="540" height="65" rx="4" fill="#fff0b9" stroke="#b89542"/>';
    for(let i=0;i<=max;i++){
     const x=X(i),major=i%10===0,mid=i%5===0;
-    s+=path('M'+x+' 63v'+(major?22:mid?15:8),'#82652d',major?1.5:0.8);
-    if(major)s+=txt(x,99,i,11);
+    s+=path('M'+x+' 100v'+(major?33:mid?25:15),'#82652d',major?2:mid?1.6:1.1);
+    if(mid)s+=txt(x,156,i,20);
    }
    if(d.second!=null){
-    s+=path('M'+X(0)+' 24H'+X(d.length),'#bf604c',5)+txt(190,15,'赤いひも',13);
-    s+=path('M'+X(0)+' 48H'+X(d.second),'#378bad',5);
-    s+=txt(200,41,'青いひも',12);
+    s+=txt(150,22,'赤いひも',19)+path('M'+X(0)+' 39H'+X(d.length),'#bf604c',7);
+    s+=txt(150,65,'青いひも',19)+path('M'+X(0)+' 82H'+X(d.second),'#378bad',7);
    }else{
-    s+=path('M'+X(0)+' 47H'+X(d.length),'#bf604c',5)+txt(190,27,'ひも',15);
+    s+=txt(150,45,'ひも',20)+path('M'+X(0)+' 76H'+X(d.length),'#bf604c',7);
    }
-   s+='<path d="M27 32V63" stroke="#347794" stroke-width="1.5" stroke-dasharray="3 3"/>';
-   s+=txt(381,119,'cm',12);
-   return svg(126,s,'ひもの左はしを巻き尺の0cmに合わせた図。右はしの目盛りを読みます。');
+   s+='<path d="M30 35V100" stroke="#347794" stroke-width="2" stroke-dasharray="4 4"/>';
+   s+=txt(570,190,'cm',18);
+   return '<svg class="length-measure-diagram" viewBox="0 0 600 198" role="img" aria-label="ひもの左はしを巻き尺の0cmに合わせた図。右はしの目盛りを読みます。">'+s+'</svg><button type="button" class="length-zoom">図を大きく見る</button>';
   }
   if(d.type==='lengthTape'){
    const {start,end,mark}=d,span=end-start,x=v=>25+350*(v-start)/span;
@@ -75,15 +96,14 @@
    for(let l=0;l<3;l++){
     if(l===0){
      add(0,l,'tool'+i%3,['教室の横の長さ','木の幹のまわりの長さ','体育館の壁の長さ'][i%3]+'を一度に' +(i%3===1?'曲がりに沿って':'')+'はかるとき、使いやすい道具はどれですか。','まきじゃく','長いところや曲がったところには、まきじゃくが便利です。','30cmや1mのものさしより長いところも、まきじゃくなら続けてはかれます。','',null,['30cmものさし','1mものさし','三角じょうぎ']);
-     let n=12+(i*5)%79;
+     let n=10+(i*3)%37;
      add(0,l,'zero',i%2?'ひもの左はしをまきじゃくの0に合わせました。ひもの長さは何cmですか。':'まきじゃくでひもの長さをはかりました。図のひもは何cmですか。',n,'0からひもの右はしまでの目盛りを読みます。','右はしがどの目盛りに合っているか見よう。','cm',{type:'lengthString',length:n});
     }else if(l===1){
      add(0,l,'read', 'まきじゃくの赤い印は何m何cmですか。',m+'m'+cm+'cm','赤い印は'+m+'m'+cm+'cmの位置です。','1mの間は10cmずつに分かれています。','',{type:'lengthTape',start:(m-1)*100,end:(m+2)*100,mark:v});
-     let n=21+(i*7)%69;
+     let n=15+(i*5)%33;
      add(0,l,'zero',i%2?'ひもの左はしをまきじゃくの0に合わせました。ひもの長さは何cmですか。':'ひものはしをまきじゃくの0に合わせてはかりました。図のひもは何cmですか。',n,'0からひもの右はしまでを読みます。','1cmずつの目盛りを数えよう。','cm',{type:'lengthString',length:n});
     }else{
-     let n=32+(i*3)%48,second=15+(i*5)%65;
-     if(n===second)second--;
+     let n=30+(i*3)%19,second=10+(i*5)%19;
      if(i%8===0){
       let start=10+10*(i%5),end=start+60+10*(i%4);
       add(0,l,'offset','図のひもの長さは何cmですか。',end-start,end+'－'+start+'＝'+(end-start)+'です。','右はしの目盛りから左はしの目盛りをひこう。','cm',{type:'lengthObject',name:'ひも',start,end});
