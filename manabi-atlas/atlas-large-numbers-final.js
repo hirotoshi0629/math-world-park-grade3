@@ -60,7 +60,7 @@
    if(s%3===2){
     let other=1+(mark+Math.floor(count/2)-1)%(count-1);
     let value=start+step*mark,shown=Math.floor(s/3)%2===0&&value%10000===0?value/10000+'万':String(value);
-    let options=[['A','あ'],['B','い'],['C','左はし']],shift=Math.floor(s/12)%3;options=options.slice(shift).concat(options.slice(0,shift));options=options.map((v,i)=>['ABC'[i],v[1]]);
+    let options=[['A','あ'],['B','い'],['C','左はし'],['D','右はし']],shift=Math.floor(s/12)%4;options=options.slice(shift).concat(options.slice(0,shift));options=options.map((v,i)=>['ABCD'[i],v[1]]);
     return Q(shown+'は数直線のどこですか。',options.find(v=>v[1]==='あ')[0],'1目盛りは'+step+'です。左はしから'+mark+'目盛りの位置です。','左はしから1目盛りずつ数えよう。',{...diagram,markers:[['あ',mark],['い',other]],hideDot:true},options);
    }
    return Q('数直線の赤い点が表す数を数字で書きましょう。',start+step*mark,'1目盛りは'+step+'で、赤い点は左はしから'+mark+'目盛り右です。','右はしの数から左はしの数をひき、目盛りの間の数でわろう。',{type:'bigline',start,step,count,mark,labels:[0,count],leftLabel,rightLabel});

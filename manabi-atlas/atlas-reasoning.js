@@ -155,12 +155,13 @@
    const situations=[original,...(additional?.length===4?[additional]:[])];
    situations.forEach(([s,c,r,w],variant)=>{
    const variants=[
-    [s+' 正しい考えはどれですか。',c,[w,'この情報では考えられない']],
-    [s+' 答えを考えるわけとして正しいものはどれですか。',r,['いつでも数字をそのまま足せばよいから','位やまとまりを考える必要がないから']],
-    [s+' 「'+w+'」と考えた子がいます。正しく考え直したものはどれですか。',c,[w,'まだ何も分からない']]
+    [s+' 正しい考えはどれですか。',c,0],
+    [s+' 答えを考えるわけとして正しいものはどれですか。',r,1],
+    [s+' 「'+w+'」と考えた子がいます。正しく考え直したものはどれですか。',c,2]
    ];
-   variants.forEach(([prompt,correct,wrong],v)=>{
-    const opts=[correct,...wrong],shift=(u+t+v+variant)%opts.length,ordered=opts.slice(shift).concat(opts.slice(0,shift));
+   variants.forEach(([prompt,correct,v])=>{
+    const opts=root.atlasChoiceReview.reasoningOptions(correct,w,r,v,rows[u].flatMap(row=>row.slice(1,4)));
+    const shift=(u+t+v+variant)%opts.length,ordered=opts.slice(shift).concat(opts.slice(0,shift));
     const choices=ordered.map((x,i)=>[String.fromCharCode(65+i),x]);
     out.push({id:'reason-'+u+'-'+t+'-'+variant+'-'+v,topic:t,level:2,skill:root.parkCurriculum[u][t][0],tags:[t+':0',t+':1',t+':2'],family:'reason-'+u+'-'+t+'-'+variant,kind:'cbt',reasoning:true,prompt,answer:choices.find(x=>x[1]===correct)[0],choices,explain:c+'。'+r+'。',hint:'問題にある数やまとまりを確かめて、'+(v===1?'答えになる理由':'正しい考え')+'を選ぼう。',unit:''});
    });
