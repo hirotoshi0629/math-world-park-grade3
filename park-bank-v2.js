@@ -407,6 +407,19 @@
     seen.set(signature,item);out.push(item);
    }
   });
+  // Add task families that change the reasoning required, not just the numbers.
+  for(const item of root.atlasVariety?.generate(u)||[]){
+   const signature=item.prompt.normalize('NFKC').replace(/\s/g,'')+JSON.stringify(item.diagram||null);
+   if(seen.has(signature)){
+    const existing=seen.get(signature);
+    for(const tag of item.tags)if(!existing.tags.includes(tag))existing.tags.push(tag);
+    // Prefer the reviewed task and its matching answer format.
+    Object.assign(existing,{...item,tags:existing.tags});
+   }else{seen.set(signature,item);out.push(item)}
+  }
+  for(const q of out)if(!q.family){
+   q.family='legacy:'+q.topic+':'+q.prompt.normalize('NFKC').replace(/[0-9]+(?:\.[0-9]+)?/g,'#').replace(/〔F#:#〕/g,'分数');
+  }
   cache.set(u,out);return out;
  }
  root.parkBank={generateUnit};

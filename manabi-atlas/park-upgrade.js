@@ -64,9 +64,28 @@
  $('unitGacha').onclick=()=>openCollection(currentUnit);
  const tag=(q,t,l)=>q.tags.includes(t+':'+l);
  function pick(pool,count){
-  let fresh=[],old=[];let seen;try{seen=new Set(JSON.parse(localStorage.getItem('park-seen-p4')||'[]'))}catch{seen=new Set()}
-  for(let q of shuffle(pool))(seen.has(q.id)?old:fresh).push(q);
-  return [...fresh,...old].slice(0,count);
+  let seen;try{seen=new Set(JSON.parse(localStorage.getItem('park-seen-p4')||'[]'))}catch{seen=new Set()}
+  const groups=new Map();
+  for(const q of shuffle(pool)){
+   const key=q.family||q.skill;
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(q);
+  }
+  for(const [key,items] of groups)groups.set(key,[...items.filter(q=>!seen.has(q.id)),...items.filter(q=>seen.has(q.id))]);
+  const result=[];
+  // Cover different ways of thinking before repeating a task family.
+  while(result.length<count&&groups.size){
+   const keys=shuffle([...groups.keys()]).sort((a,b)=>{
+    const priority=k=>(seen.has(groups.get(k)[0].id)?0:2)+(k.startsWith('var-')?1:0);
+    return priority(b)-priority(a);
+   });
+   for(const key of keys){
+    if(result.length>=count)break;
+    const items=groups.get(key);result.push(items.shift());
+    if(!items.length)groups.delete(key);
+   }
+  }
+  return result;
  }
  function launch(){
   mode='park4';globalRun=false;const bank=parkBank.generateUnit(currentUnit);
