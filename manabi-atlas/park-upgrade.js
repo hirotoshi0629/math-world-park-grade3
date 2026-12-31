@@ -131,70 +131,11 @@
  gachaStage.innerHTML=`<div class="gacha-panel" role="dialog" aria-modal="true" aria-labelledby="gachaTitle" tabindex="-1">
   <h2 id="gachaTitle">ガチャをまわすよ！</h2>
   <p class="gacha-status" role="status" aria-live="polite">ガラガラ…</p>
-  <svg class="gacha-machine" viewBox="0 0 320 250" role="img" aria-label="ハンドルが回るカプセルガチャ">
-   <defs>
-    <linearGradient id="gachaBody" x2="0" y2="1"><stop stop-color="#79c9de"/><stop offset="1" stop-color="#317cab"/></linearGradient>
-    <linearGradient id="gachaGlass" x2="1" y2="1"><stop stop-color="#ffffff" stop-opacity=".8"/><stop offset="1" stop-color="#9dddf3" stop-opacity=".35"/></linearGradient>
-   </defs>
-   <ellipse cx="156" cy="237" rx="113" ry="8" fill="#b7cee1"/>
-   <path d="M61 139 Q61 130 75 130 H212 Q225 130 225 145 L233 218 Q233 231 220 231 H65 Q50 231 52 218Z" fill="url(#gachaBody)" stroke="#326b90" stroke-width="3"/>
-   <path d="M75 151 H211 L219 181 H66Z" fill="#f5c75f" stroke="#ad8039" stroke-width="2"/>
-   <rect x="104" y="187" width="76" height="32" rx="9" fill="#204d6d" stroke="#a5def1" stroke-width="3"/>
-   <g>
-    <path d="M98 27 L184 27 216 63 216 115 184 151 98 151 67 115 67 63Z" fill="#d4eff7" stroke="#4387a6" stroke-width="4"/>
-    <g class="gacha-drum" stroke="#457791" stroke-width="2">
-     <g transform="translate(108 55) rotate(-24)"><circle r="17" fill="#ff9b81"/><path d="M-16 0H16" stroke="#ab5e53"/></g>
-     <g transform="translate(156 51) rotate(32)"><circle r="16" fill="#ffe080"/><path d="M-15 0H15"/></g>
-     <g transform="translate(187 83) rotate(-20)"><circle r="17" fill="#8ad1ab"/><path d="M-16 0H16"/></g>
-     <g transform="translate(139 85) rotate(22)"><circle r="19" fill="#b9a2e8"/><path d="M-18 0H18"/></g>
-     <g transform="translate(90 94) rotate(-38)"><circle r="15" fill="#79bdf0"/><path d="M-14 0H14"/></g>
-     <g transform="translate(115 123) rotate(20)"><circle r="17" fill="#ffb46e"/><path d="M-16 0H16"/></g>
-     <g transform="translate(161 121) rotate(-22)"><circle r="17" fill="#ef91ad"/><path d="M-16 0H16"/></g>
-     <g transform="translate(193 119) rotate(32)"><circle r="13" fill="#ffe080"/><path d="M-12 0H12"/></g>
-    </g>
-   </g>
-   <path d="M98 27 L184 27 216 63 216 115 184 151 98 151 67 115 67 63Z" fill="url(#gachaGlass)" stroke="#4387a6" stroke-width="3"/>
-   <path d="M82 66 L102 39 H130 M77 76 V94" stroke="white" stroke-width="5" stroke-linecap="round" opacity=".85" fill="none"/>
-   <circle cx="247" cy="113" r="14" fill="#dfebf1" stroke="#507b94" stroke-width="3"/>
-   <g class="gacha-crank"><path d="M247 113 L276 93" stroke="#52768d" stroke-width="9" stroke-linecap="round"/><circle cx="278" cy="91" r="12" fill="#f3b653" stroke="#a77532" stroke-width="3"/></g>
-   <g class="gacha-capsule"><g transform="translate(142 201) rotate(-18)">
-    <path class="gacha-shell-bottom" d="M-15 0 A15 15 0 0 0 15 0Z" fill="#ffe085" stroke="#9d7838" stroke-width="2"/>
-    <path class="gacha-shell-top" d="M-15 0 A15 15 0 0 1 15 0Z" fill="#f39b79" stroke="#9d7838" stroke-width="2"/>
-    <path class="gacha-shell-top" d="M-9 -6 Q-5 -12 1 -12" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>
-   </g></g>
-  </svg>
+  <canvas class="gacha-scene" role="img" aria-label="本の形の台座にのった立体ガチャ。カプセルが球の中で動きます。"></canvas>
   <div class="gacha-result" hidden></div>
   <div class="gacha-actions"><button type="button" class="quiet gacha-skip">演出をとばす</button><button type="button" class="primary gacha-close" hidden>スタンプ帳にもどる</button></div>
  </div>`;
- // Each capsule tumbles independently inside the glass.
- const drum=gachaStage.querySelector('.gacha-drum');
- const ns='http://www.w3.org/2000/svg';
- const machine=gachaStage.querySelector('.gacha-machine');
- const shine=document.createElementNS(ns,'radialGradient');
- shine.id='gachaBallShine';shine.setAttribute('cx','32%');shine.setAttribute('cy','24%');shine.setAttribute('r','70%');
- shine.innerHTML='<stop stop-color="white" stop-opacity=".85"/><stop offset=".45" stop-color="white" stop-opacity=".08"/><stop offset="1" stop-color="#17446a" stop-opacity=".22"/>';
- machine.querySelector('defs').appendChild(shine);
- const clip=document.createElementNS(ns,'clipPath');
- clip.id='gachaGlassClip';
- const clipShape=document.createElementNS(ns,'path');
- clipShape.setAttribute('d','M98 27 L184 27 216 63 216 115 184 151 98 151 67 115 67 63Z');
- clip.appendChild(clipShape);machine.querySelector('defs').appendChild(clip);
- drum.setAttribute('clip-path','url(#gachaGlassClip)');
- Array.from(drum.children).forEach((capsule,i)=>{
-  const mover=document.createElementNS(ns,'g');
-  mover.setAttribute('class','gacha-ball');
-  const dx=[19,-23,13,-17,21,-12,16,-20][i],dy=[18,14,-16,20,-12,-20,-17,-13][i];
-  mover.style.setProperty('--dx',dx+'px');mover.style.setProperty('--dy',dy+'px');
-  mover.style.setProperty('--turn',(i%2?-1:1)*(100+i*23)+'deg');
-  mover.style.setProperty('--speed',(.48+i*.071)+'s');
-  mover.style.setProperty('--delay',(-i*.093)+'s');
-  const pos=capsule.getAttribute('transform').match(/translate\(([^)]+)\)/)[1].split(' ');
-  mover.style.setProperty('--cx',pos[0]+'px');mover.style.setProperty('--cy',pos[1]+'px');
-  const gloss=document.createElementNS(ns,'circle');
-  gloss.setAttribute('r',capsule.querySelector('circle').getAttribute('r'));gloss.setAttribute('fill','url(#gachaBallShine)');gloss.setAttribute('stroke','none');
-  capsule.appendChild(gloss);
-  drum.insertBefore(mover,capsule);mover.appendChild(capsule);
- });
+ const scene=window.atlasGachaScene.mount(gachaStage.querySelector('.gacha-scene'));
  const sparks=document.createElement('div');sparks.className='gacha-sparks';sparks.setAttribute('aria-hidden','true');
  for(let i=0;i<22;i++){
   const spark=document.createElement('i');spark.style.setProperty('--angle',(i*360/22)+'deg');
@@ -207,6 +148,7 @@
  let gachaRun=null;
  function revealGacha(){
   if(!gachaRun||gachaRun.revealed)return;
+  scene.stop();
   const run=gachaRun;run.revealed=true;clearTimeout(run.drop);clearTimeout(run.open);clearTimeout(run.reveal);
   gachaStage.className='gacha-stage revealed';gachaStage.dataset.rarity=String(run.item.rarity);
   gachaStage.querySelector('#gachaTitle').textContent='スタンプを発見！';
@@ -244,7 +186,7 @@
   gachaSkip.hidden=false;gachaClose.hidden=true;
   const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   gachaRun={u,item,revealed:false,overflow:document.body.style.overflow};
-  gachaStage.hidden=false;document.body.style.overflow='hidden';gachaSkip.focus();
+  gachaStage.hidden=false;document.body.style.overflow='hidden';scene.start(reduced);gachaSkip.focus();
   gachaRun.drop=setTimeout(()=>{
    if(!gachaRun||gachaRun.revealed)return;
    gachaStage.className='gacha-stage dropped';
