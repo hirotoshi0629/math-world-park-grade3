@@ -43,8 +43,27 @@
    return Q(a+' □ '+b+' の□に入る記号を選びましょう。',String('ABC'[['＜','＞','＝'].indexOf(sign)]),'同じ位を左から比べると '+a+' '+sign+' '+b+' です。','左から同じ位を比べ、最初にちがう数字がある位を見よう。',null,['＜','＞','＝'].map((v,i)=>['ABC'[i],v]));
   }
   if(t===5){
-   let step=[100,1000,10000][l],start=(2+s%7)*step*10,mark=1+Math.floor(s/7)%5,count=6;
-   return Q('数直線の赤い点が表す数を数字で書きましょう。',start+step*mark,'1目盛りは'+step+'で、赤い点は'+start+'から'+mark+'目盛り右です。','数字のある目盛りの差を、間の目盛りの数でわろう。',{type:'bigline',start,step,count,mark,labels:[0,3,6]});
+   // Use either ordinary numerals or Japanese man-unit notation on the endpoints.
+   // Mixed notation is used only when both endpoints are multiples of 10000.
+   let style=s%4, count=[10,6,8][l], step=style===0?[100,1000,10000][l]:[10000,100000,1000000][l];
+   let start=style===0?Math.max(10000,(2+Math.floor(s/4)%7)*step*10):(1+Math.floor(s/4)%7)*step*10;
+   let mark=1+Math.floor(s/28)%(count-1);
+   let end=start+step*count;
+   let leftLabel=style===1||style===2?String(start/10000)+'万':String(start);
+   let rightLabel=style===1||style===3?String(end/10000)+'万':String(end);
+   const diagram={type:'bigline',start,step,count,mark,labels:[0,count],leftLabel,rightLabel};
+   if(s%3===1){
+    let other=1+(mark+Math.floor(count/2)-1)%(count-1);
+    let target=Math.floor(s/3)%2?'あ':'い',index=target==='あ'?mark:other;
+    return Q('数直線の'+target+'にあたる数を数字で書きましょう。',start+step*index,'1目盛りは'+step+'です。'+target+'は左はしから'+index+'目盛り右です。','両はしの数の差を目盛りの間の数でわろう。',{...diagram,markers:[['あ',mark],['い',other]]});
+   }
+   if(s%3===2){
+    let other=1+(mark+Math.floor(count/2)-1)%(count-1);
+    let value=start+step*mark,shown=Math.floor(s/3)%2===0&&value%10000===0?value/10000+'万':String(value);
+    let options=[['A','あ'],['B','い'],['C','左はし']],shift=Math.floor(s/12)%3;options=options.slice(shift).concat(options.slice(0,shift));options=options.map((v,i)=>['ABC'[i],v[1]]);
+    return Q(shown+'は数直線のどこですか。',options.find(v=>v[1]==='あ')[0],'1目盛りは'+step+'です。左はしから'+mark+'目盛りの位置です。','左はしから1目盛りずつ数えよう。',{...diagram,markers:[['あ',mark],['い',other]],hideDot:true},options);
+   }
+   return Q('数直線の赤い点が表す数を数字で書きましょう。',start+step*mark,'1目盛りは'+step+'で、赤い点は左はしから'+mark+'目盛り右です。','右はしの数から左はしの数をひき、目盛りの間の数でわろう。',{type:'bigline',start,step,count,mark,labels:[0,count],leftLabel,rightLabel});
   }
   if(t===6){
    let a=l===0?12000+(s%80)*1000:l===1?100000+small:big;
