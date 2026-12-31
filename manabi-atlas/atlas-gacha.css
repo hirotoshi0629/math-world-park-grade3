@@ -1,0 +1,31 @@
+.gacha-stage[hidden] { display:none!important }
+.gacha-stage { position:fixed; inset:0; z-index:10010; display:grid; place-items:center; padding:16px; background:#18324da8; overflow:auto }
+.gacha-panel { width:min(94vw,460px); max-height:94vh; overflow:auto; background:linear-gradient(160deg,#fffdf5,#e9f6ff); color:#173854; border:2px solid #b9d6e8; border-radius:26px; padding:20px; text-align:center; box-shadow:0 18px 65px #102b5055 }
+.gacha-panel h2 { margin:4px 0 8px; font-size:1.45rem }
+.gacha-panel p { margin:8px 0 }
+.gacha-machine { display:block; width:100%; max-width:340px; margin:auto; overflow:visible }
+.gacha-drum { transform-origin:142px 101px }
+.gacha-crank { transform-origin:247px 113px }
+.gacha-stage.spinning .gacha-drum { animation:gacha-drum-turn .48s linear infinite }
+.gacha-stage.spinning .gacha-crank { animation:gacha-crank-turn .34s linear infinite }
+.gacha-stage.spinning .gacha-machine { animation:gacha-rattle .13s ease-in-out infinite alternate }
+.gacha-capsule { opacity:0 }
+.gacha-stage.dropped .gacha-capsule { animation:gacha-drop .5s cubic-bezier(.3,.7,.45,1.3) forwards }
+.gacha-result { margin:12px auto; display:grid; justify-items:center; gap:7px }
+.gacha-result[hidden], .gacha-panel [hidden] { display:none!important }
+.gacha-result .collect-art { width:min(70vw,220px); height:auto; aspect-ratio:1; border-radius:18px; background:#f8f8f8 }
+.gacha-result .collect-art i { width:100%; height:100% }
+.gacha-stage.revealed .gacha-result { animation:gacha-reveal .42s ease-out both }
+.gacha-stage.revealed .gacha-machine { display:none }
+.gacha-actions { display:flex; justify-content:center; gap:10px; margin-top:14px }
+.gacha-rarity { font-weight:700; padding:5px 14px; border-radius:20px; background:#e1eff8 }
+.gacha-stage[data-rarity="1"] .gacha-rarity { background:#f9dfa2; color:#664700 }
+.gacha-stage[data-rarity="2"] .gacha-rarity { background:#e9d4ff; color:#552485 }
+@keyframes gacha-drum-turn { to { transform:rotate(360deg) } }
+@keyframes gacha-crank-turn { to { transform:rotate(360deg) } }
+@keyframes gacha-rattle { from { transform:rotate(-1deg) } to { transform:rotate(1deg) } }
+@keyframes gacha-drop { 0% { opacity:0; transform:translateY(-20px) } 20% { opacity:1 } 70% { transform:translateY(7px) } 100% { opacity:1; transform:translateY(0) } }
+@keyframes gacha-reveal { from { opacity:0; transform:scale(.75) } to { opacity:1; transform:scale(1) } }
+@media (prefers-reduced-motion:reduce) {
+ .gacha-stage .gacha-machine,.gacha-stage .gacha-drum,.gacha-stage .gacha-crank,.gacha-stage .gacha-capsule,.gacha-stage .gacha-result { animation:none!important }
+}
