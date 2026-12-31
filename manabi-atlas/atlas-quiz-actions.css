@@ -1,0 +1,41 @@
+/* Keep the result and the next action within reach on every quiz layout. */
+#quiz .quiz-action-panel.is-answered {
+ position:fixed;
+ z-index:12;
+ bottom:0;
+ left:50%;
+ transform:translateX(-50%);
+ width:min(1120px, 100%);
+ max-height:48vh;
+ max-height:48dvh;
+ display:flex;
+ align-items:center;
+ gap:16px;
+ padding:12px max(16px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+ border:2px solid #c9dced;
+ border-bottom:0;
+ border-radius:20px 20px 0 0;
+ background:#fffdf7;
+ box-shadow:0 -5px 24px #3f669426;
+}
+#quiz .quiz-action-panel.is-answered .feedback {
+ flex:1;
+ min-width:0;
+ min-height:0;
+ max-height:35vh;
+ max-height:35dvh;
+ overflow:auto;
+ overscroll-behavior:contain;
+ margin:0;
+}
+#quiz .quiz-action-panel.is-answered .actions {
+ flex:0 0 auto;
+ margin:0;
+}
+#quiz #nextBtn[hidden], #quiz #checkBtn[hidden], #quiz #hintBtn[hidden] {display:none!important}
+body.quiz-has-answer #quiz {padding-bottom:var(--quiz-dock-space, 180px)}
+@media(max-width:600px) {
+ #quiz .quiz-action-panel.is-answered {flex-direction:column;align-items:stretch;gap:8px;padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+ #quiz .quiz-action-panel.is-answered .feedback {max-height:25vh;max-height:25dvh;flex:0 1 auto}
+ #quiz .quiz-action-panel.is-answered #nextBtn {width:100%}
+}
