@@ -9,7 +9,43 @@
  const save=s=>{try{localStorage.setItem('park-collection-v3',JSON.stringify(s))}catch{}};
  // Keep all original IDs and the rarity assigned to each illustration.
  const catalog=window.parkStampCatalog.catalog;
- let page=0,filter=0,topic=null,level=1,collectionUnit=0,globalRun=false;
+ let page=0,filter=0,topic=null,level=0,collectionUnit=0,globalRun=false;
+ const progressKey='atlas-difficulty-v1';
+ const levelNames=['やさしい','ふつう','むずかしい'];
+ function readLevels(){
+  try {const v=JSON.parse(localStorage.getItem(progressKey)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}} catch{return {}}
+ }
+ function levelKey(u,t){return u+':'+t}
+ function levelRecord(u,t){
+  const raw=readLevels()[levelKey(u,t)]||{};
+  return {unlocked:Math.max(0,Math.min(2,Number(raw.unlocked)||0)),scores:Array.isArray(raw.scores)?raw.scores:[null,null,null]};
+ }
+ function saveLevelResult(u,t,l,correct,total){
+  if(!Number.isInteger(u)||!Number.isInteger(t)||l<0||l>2||!total)return false;
+  const all=readLevels(),r=levelRecord(u,t);
+  if(l>r.unlocked)return false;
+  r.scores[l]=[correct,total];
+  const before=r.unlocked;
+  if(correct*5>=total*4)r.unlocked=Math.max(r.unlocked,Math.min(2,l+1));
+  all[levelKey(u,t)]=r;
+  try{localStorage.setItem(progressKey,JSON.stringify(all))}catch{}
+  return r.unlocked>before;
+ }
+ function updateLevelButtons(){
+  const r=topic===null?{unlocked:0,scores:[]}:levelRecord(currentUnit,topic);
+  document.querySelectorAll('[data-level]').forEach(b=>{
+   const l=+b.dataset.level;
+   b.disabled=topic===null?l>0:l>r.unlocked;
+   b.classList.toggle('chosen',l===level);
+   b.setAttribute('aria-pressed',String(l===level));
+   b.title=b.disabled?'前の難しさで80％以上正解すると選べます':'';
+  });
+  const status=$('levelProgress');
+  if(status)status.textContent=topic===null?'学びたい内容を選んでください。':levelNames.map((name,l)=>{
+   const score=r.scores[l],pct=Array.isArray(score)&&score[1]?Math.round(score[0]/score[1]*100)+'％':'未挑戦';
+   return name+'：'+(l>r.unlocked?'ロック中':pct);
+  }).join('　・　');
+ }
  // Keep each rarity together in the catalogue, independent of image position.
  const sorted=u=>[...catalog[u]].sort((a,b)=>a.rarity-b.rarity||a.id-b.id);
  // The previous edition used HD sheets for a subset of the original IDs.
@@ -100,15 +136,15 @@
  $('drawStamp').onclick=drawStamp;$('collectionBack').onclick=()=>{drawMap();show('map')};
  $('homeCollection').onclick=()=>openCollection();$('openCollection').onclick=()=>openCollection();
  const oldOpen=window.openUnit;
- document.querySelector('#unit .mode-grid').outerHTML='<div class="level-panel"><h2>むずかしさをえらぼう</h2><div class="level-buttons">'+['やさしい','ふつう','むずかしい'].map((x,i)=>'<button class="quiet" data-level="'+i+'">'+x+'</button>').join('')+'</div><p>えらんだ内容　<strong id="topicChosen">まだえらんでいません</strong></p><button class="primary" id="topicStart" disabled>問題にチャレンジ</button><button class="quiet" id="unitGacha">この単元のスタンプ帳</button></div>';
- function chooseTopic(i){topic=i;document.querySelectorAll('[data-topic]').forEach(b=>b.classList.toggle('chosen',+b.dataset.topic===i));$('topicChosen').textContent=i<0?'単元のまとめ（20問）':topics[currentUnit][i][0];$('topicStart').disabled=false}
+ document.querySelector('#unit .mode-grid').outerHTML='<div class="level-panel"><h2>むずかしさをえらぼう</h2><div class="level-buttons">'+['やさしい','ふつう','むずかしい'].map((x,i)=>'<button class="quiet" data-level="'+i+'">'+x+'</button>').join('')+'</div><p id="levelProgress" role="status"></p><p>えらんだ内容　<strong id="topicChosen">まだえらんでいません</strong></p><button class="primary" id="topicStart" disabled>問題にチャレンジ</button><button class="quiet" id="unitGacha">この単元のスタンプ帳</button></div>';
+ function chooseTopic(i){topic=i;document.querySelectorAll('[data-topic]').forEach(b=>b.classList.toggle('chosen',+b.dataset.topic===i));$('topicChosen').textContent=i<0?'単元のまとめ（20問）':topics[currentUnit][i][0];$('topicStart').disabled=false;level=0;updateLevelButtons()}
  window.openUnit=function(u){
-  currentUnit=u;topic=null;level=1;$('unitSymbol').innerHTML=icon(units[u][1]);$('unitRegion').textContent='';$('unitTitle').textContent=(u+1)+'. '+units[u][0];$('unitDesc').textContent='学びたい内容とむずかしさをえらぼう。';
+  currentUnit=u;topic=null;level=0;$('unitSymbol').innerHTML=icon(units[u][1]);$('unitRegion').textContent='';$('unitTitle').textContent=(u+1)+'. '+units[u][0];$('unitDesc').textContent='学びたい内容とむずかしさをえらぼう。';
   $('skillList').innerHTML=topics[u].map(([name],i)=>'<button class="topic-btn" data-topic="'+i+'">'+esc(name)+'<span class="topic-page">'+esc(atlasPageLabel(u,i))+'</span></button>').join('')+'<button class="topic-btn" data-topic="-1">単元のまとめ（20問）</button>';
   document.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>chooseTopic(+b.dataset.topic));$('topicChosen').textContent='まだえらんでいません';$('topicStart').disabled=true;
-  document.querySelectorAll('[data-level]').forEach(b=>b.classList.toggle('chosen',+b.dataset.level===1));show('unit')
+  updateLevelButtons();show('unit')
  };
- document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{level=+b.dataset.level;document.querySelectorAll('[data-level]').forEach(x=>x.classList.toggle('chosen',x===b))});
+ document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{const l=+b.dataset.level;if(topic===null||l>levelRecord(currentUnit,topic).unlocked)return;level=l;updateLevelButtons()});
  $('unitGacha').onclick=()=>openCollection(currentUnit);
  const tag=(q,t,l)=>q.tags.includes(t+':'+l);
  function pick(pool,count){
@@ -137,7 +173,7 @@
  }
  function launch(){
   mode='park4';globalRun=false;
-  if(topic===null)return;
+  if(topic===null||level>levelRecord(currentUnit,topic).unlocked)return;
   const bank=[...parkBank.generateUnit(currentUnit),...atlasReasoning.generate(currentUnit)];
   const pool=bank.filter(q=>topic<0?q.tags.some(t=>t.endsWith(':'+level)):tag(q,topic,level));
   const selected=[],used=new Set();
@@ -194,11 +230,11 @@
  window.nextQuestion=function(){if(qIndex+1<questions.length){qIndex++;renderQuestion()}else showResults()};
  $('nextBtn').onclick=()=>nextQuestion();
  window.showResults=function(){
-  const score=results.filter(r=>r.correct).length;$('scoreText').textContent=score+'/'+questions.length;
+  const score=results.filter(r=>r.correct).length;const newlyUnlocked=!globalRun&&results.length===questions.length&&saveLevelResult(currentUnit,topic,level,score,questions.length);$('scoreText').textContent=score+'/'+questions.length;
   $('correctTypes').textContent=new Set(results.filter(r=>r.correct).map(r=>r.skill)).size;
   $('typeBreakdown').innerHTML='';$('resultDetails').innerHTML=[...new Set(results.map(r=>r.skill))].map(k=>{let r=results.filter(x=>x.skill===k);return '<div class="status-item"><span>'+esc(k)+'</span><span>'+r.filter(x=>x.correct).length+'/'+r.length+'問正解</span></div>'}).join('');
   document.querySelector('#results h1').textContent=questions.length+'問、おつかれさま！';document.querySelector('#results .summary-grid .stat:last-child strong').textContent=questions.length;
-  if(results.length===questions.length){let s=read();const reward=topic<0&&!globalRun?2:1;s.coins+=reward;save(s);$('challengeReward').innerHTML='<strong>ガチャコインを'+reward+'枚もらったよ！</strong><button class="primary" id="resultGacha">スタンプガチャへ</button>';$('resultGacha').onclick=()=>openCollection(currentUnit)}
+  if(results.length===questions.length){let s=read();const reward=topic<0&&!globalRun?2:1;s.coins+=reward;save(s);$('challengeReward').innerHTML=(newlyUnlocked?'<p><strong>'+levelNames[Math.min(2,level+1)]+'が選べるようになったよ！</strong></p>':'')+'<strong>ガチャコインを'+reward+'枚もらったよ！</strong><button class="primary" id="resultGacha">スタンプガチャへ</button>';$('resultGacha').onclick=()=>openCollection(currentUnit)}
   $('challengeReward').classList.add('show');show('results')
  };
  $('retryBtn').onclick=()=>globalRun?launchGlobal():launch();
@@ -216,16 +252,16 @@
  $('goMap').onclick=()=>{selectedRegion=null;drawMap();show('map')};$('backMap').onclick=()=>{drawMap();show('map')};$('resultMap').onclick=()=>{drawMap();show('map')};
  // Mixed practice draws from distinct units and records each answer in its own unit.
  function launchGlobal(){
-  mode='parkGlobal';globalRun=true;topic=-1;level=1;
+  mode='parkGlobal';globalRun=true;topic=-1;level=0;
   questions=shuffle(Array.from({length:20},(_,i)=>i)).slice(0,10).map(u=>{
-   let bank=parkBank.generateUnit(u),l=Math.floor(Math.random()*3);
+   let bank=parkBank.generateUnit(u),l=0;
    return {...pick(bank.filter(q=>q.tags.some(t=>t.endsWith(':'+l))),1)[0],bankUnit:u};
   });
   qIndex=0;results=[];show('quiz');renderQuestion()
  }
  window.startQuiz=function(m='regular'){
   if(m==='global'||m==='parkGlobal'){launchGlobal();return}
-  topic=-1;level=m==='cbt'?2:1;launch()
+  topic=-1;level=0;launch()
  };
  $('globalChallenge').onclick=launchGlobal;
  // Count current and earlier answers without discarding saved history.
