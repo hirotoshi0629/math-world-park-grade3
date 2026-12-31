@@ -255,14 +255,25 @@
    if(t===1)return l===0?num(f(n,d)+'の分母はいくつですか。',d,'下の数が分母です。','分数の下の数を見よう。'):l===1?num(f(n,d)+'Lは'+f(1,d)+'Lが何こ分ですか。',n,'分子がこ数を表します。','上の数を見よう。'):num(f(n,d)+'Lと'+f(m,d)+'Lを合わせた量は、'+f(1,d)+'Lが何こ分ですか。',n+m,'分子の数を合わせます。','同じ大きさの1つ分が何こか数えよう。','こ');
    if(t===2)return l===0?num(f(d,d)+'Lは何Lですか。',1,'同じ大きさを全部集めると1Lです。','分母と分子が同じです。','L'):l===1?num(f(d+1,d)+'Lは1Lと何Lを合わせた量ですか。',fa(1,d),'1Lと'+f(1,d)+'Lです。','1L分を先にまとめよう。','L'):num(f(d+n,d)+'Lから'+f(n,d)+'Lをひくと何Lですか。',1,'分子をひくと'+f(d,d)+'Lです。','同じ分母のまま分子をひこう。','L');
    if(t===3){
-    const diagram=l===0?D('fractionStudyLine',{den:d,end:d,mark:n}):
-     l===1?D('fractionStudyLine',{den:d,end:2*d,from:d,mark:d+n,move:n}):
-     D('fractionStudyLine',{den:d,end:d,mark:d-n,from:d-n,to:d,move:n,unknown:true});
-    return l===0?num('図の赤い点が表す数を、分数で答えましょう。',fa(n,d),'1目盛りは'+f(1,d)+'です。赤い点は0から'+n+'目盛り目です。','0から1までの目盛りの間を数え、赤い点まで進もう。','',diagram):
-     l===1?num('図のように、1から右へ'+n+'目盛り進みます。赤い点が表す数を分数で答えましょう。',fa(d+n,d),'1は'+f(d,d)+'です。そこから'+f(1,d)+'を'+n+'こ足します。','1までに'+d+'目盛りあります。そこから赤い点まで数えよう。','',diagram):
-     num('図の□から右へ'+n+'目盛り進むと1になります。□の数を分数で答えましょう。',fa(d-n,d),'1は'+f(d,d)+'です。そこから'+f(n,d)+'をひきます。','0から1までの目盛りを数え、1から左へ'+n+'目盛りもどろう。','',diagram);
+    // Read the point directly from equal intervals. No movement arrows or narrated steps.
+    let den=d, end=l===0?den:2*den, mark=l===0?n:l===1?den+n:den-n;
+    return num('数直線の赤い点が表す数を分数で答えましょう。',fa(mark,den),
+     '0から1までを'+den+'等分しています。赤い点は'+f(1,den)+'が'+mark+'こ分の位置です。',
+     '0から1までの目盛りの間を数えよう。赤い点まで同じ間がいくつあるか考えよう。','',
+     D('fractionStudyLine',{den,end,mark}));
    }
-   if(t===4)return l===0?choose(f(n,d)+'と'+f(d,d)+'では大きいほうはどれですか。',f(d,d),[f(n,d),'同じ大きさ',f(1,d)],'全体を表す分数のほうが大きいです。','1と比べよう。'):l===1?num(f(n,d)+'と'+f(m,d)+'の差は何ですか。',fa(Math.abs(n-m),d),'同じ分母なので分子の差を考えます。','分子の差を求めよう。'):num('水は'+f(n,d)+'L、ジュースは'+f(d,d)+'Lです。ジュースは水より何L多いですか。',fa(d-n,d),'1Lから水の量をひきます。','同じ分母でひこう。','L');
+   if(t===4){
+    // Compare fractions of the same denominator, or a fraction and 1.
+    let left,right;
+    if(l===0){left=f(n,d);right=s%5===0?f(n,d):f(m,d);}
+    else if(l===1){left=s%2?f(n,d):'1';right=s%5===0?left:(s%2?'1':f(n,d));}
+    else {left=f(d+n,d);right=s%2?'1':f(d+m,d);}
+    const value=x=>x==='1'?1:Number(x.match(/F(\d+):(\d+)/)[1])/Number(x.match(/F(\d+):(\d+)/)[2]);
+    let a=value(left),b=value(right),sign=a<b?'＜':a>b?'＞':'＝';
+    return choose(left+' □ '+right+' の□に入る記号を選びましょう。',sign,['＜','＞','＝'].filter(z=>z!==sign),
+     left+' '+sign+' '+right+' です。'+(a===b?'同じ大きさです。':'1こ分の大きさと、そのこ数をくらべます。'),
+     '1を分母と同じ数に分けた分数に直して考えてもよいです。分母が同じなら分子をくらべよう。');
+   }
    if(t===5)return l===0?num(f(1,d)+'＋'+f(1,d),fa(2,d),'同じ大きさが2こ分です。','分母は変えません。'):l===1?num(f(n,d)+'＋'+f(m,d),fa(n+m,d),'分子を足します。','1つ分の大きさは同じです。'):num('水が'+f(n,d)+'L、ジュースが'+f(m,d)+'Lあります。さらに'+f(1,d)+'L足すと何Lですか。',fa(n+m+1,d),'分子を全部足します。','同じ分母をたしかめよう。','L');
    return l===0?num(f(2,d)+'－'+f(1,d),fa(1,d),'分子をひきます。','2こ分から1こ分をひこう。'):l===1?num(f(d,d)+'－'+f(n,d),fa(d-n,d),'分子をひきます。','1を同じ分母に直そう。'):num('1Lから'+f(n,d)+'L使い、そのあと'+f(1,d)+'L使いました。残りは何Lですか。',fa(d-n-1,d),'使った分を順にひきます。','1Lを同じ分母で表そう。','L');
   }
@@ -407,7 +418,7 @@
     for(const q of legacy){
      if(count>=15)break;
      if(q.level!==l||!q.tags?.includes(t+':'+l)||!q.prompt||!q.answer||q.prompt.includes('undefined'))continue;
-     if(u===4&&t===0||u===0&&t===0)continue;
+     if(u===4&&t===0||u===0&&t===0||u===15&&(t===3||t===4))continue;
      let key=l+'|'+q.prompt+'|'+JSON.stringify(q.diagram||null);
      if(seen.has(key))continue;
      seen.add(key);
