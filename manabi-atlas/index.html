@@ -49,12 +49,16 @@ body,button,input,select,textarea,svg text,.mass-unit,.frac,.fraction-entry{font
 .atlas-unit-list .unit-card{flex:1 1 190px;text-align:left}
 </style>
 <style>
-.stamp-detail{border:2px solid #b8d2e4;border-radius:24px;padding:22px;max-width:min(90vw,340px);color:#173854;background:#fffdf7;text-align:center;box-shadow:0 16px 60px #19334e44}
-.stamp-detail::backdrop{background:#18324d88}
-.stamp-detail .stamp-close{display:block;margin:0 0 12px auto}
+#collectionGrid button.collect-card.owned{cursor:pointer;touch-action:manipulation;min-width:0;-webkit-tap-highlight-color:#66b8e044}
+#collectionGrid button.collect-card.owned:hover,#collectionGrid button.collect-card.owned:focus-visible{border-color:#258fc8;outline:2px solid #78bce3;background:#e6f5ff}
+#collectionGrid button.collect-card.owned:active{transform:scale(.97)}
+.stamp-zoom-label{font-size:12px;color:#225d86;text-decoration:underline}
+.stamp-overlay[hidden]{display:none!important}
+.stamp-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#18324d99;padding:16px;overflow:auto}
+.stamp-overlay-panel{width:min(90vw,360px);max-height:90vh;overflow:auto;border:2px solid #b8d2e4;border-radius:24px;padding:20px;color:#173854;background:#fffdf7;text-align:center;box-shadow:0 16px 60px #19334e44}
+.stamp-overlay-panel .stamp-close{display:block;margin:0 0 12px auto;cursor:pointer}
 .stamp-detail-art{width:min(65vw,240px);aspect-ratio:1;background-size:1000% 1000%;background-repeat:no-repeat;margin:auto;border-radius:14px}
-.stamp-detail h2{margin:14px 0 4px}.stamp-detail p{margin:0;color:#486784}
-button.collect-card.owned:hover,button.collect-card.owned:focus-visible{border-color:#368bc2;outline:2px solid #78bce3}
+.stamp-overlay-panel h2{margin:14px 0 4px}.stamp-overlay-panel p{margin:0;color:#486784}
 </style>
 </head>
 <body>
@@ -92,6 +96,7 @@ button.collect-card.owned:hover,button.collect-card.owned:focus-visible{border-c
 <label for="collectionUnit">単元をえらぶ</label><select id="collectionUnit"></select>
 <div class="record-summary">コイン <strong id="collectionCoins">0</strong>　・　集めた数 <strong id="collectionProgress">0 / 100</strong></div>
 <button class="primary" id="drawStamp">ガチャを1回まわす</button><div id="drawResult" role="status" aria-live="polite"></div>
+<p class="tiny-note">集めたスタンプを押すと、大きく見られるよ。</p>
 <div class="collect-grid" id="collectionGrid"></div><div class="row between"><button class="quiet" id="stampPrev">前へ</button><span id="stampPage"></span><button class="quiet" id="stampNext">次へ</button></div>
 <p class="tiny-note">同じスタンプは出ません。絵柄ごとにレア度が決まっています。レジェンドは見つかりにくいよ。</p>
 

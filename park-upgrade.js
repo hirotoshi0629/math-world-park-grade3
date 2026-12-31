@@ -27,19 +27,22 @@
   const pages=Math.ceil(items.length/20);page=Math.max(0,Math.min(page,pages-1));
   $('collectionCoins').textContent=s.coins;$('collectionProgress').textContent=owned.length+' / 50';
   $('collectionGrid').innerHTML=items.slice(page*20,page*20+20).map(item=>{
-   let has=owned.includes(item.id),tag=has?'button':'div';return '<'+tag+(has?' type="button" data-stamp="'+item.id+'" aria-label="'+esc(item.name)+'を大きく見る"':'')+' class="collect-card '+(has?'owned':'locked')+'">'+(has?art(u,item.id):mystery())+'<strong>'+(has?esc(item.name):'未発見')+'</strong><small>'+rarity[item.rarity]+'</small></'+tag+'>'
+   let has=owned.includes(item.id),tag=has?'button':'div';return '<'+tag+(has?' type="button" data-stamp="'+item.id+'" aria-label="'+esc(item.name)+'を大きく見る"':'')+' class="collect-card '+(has?'owned':'locked')+'">'+(has?art(u,item.id):mystery())+'<strong>'+(has?esc(item.name):'未発見')+'</strong><small>'+rarity[item.rarity]+'</small>'+(has?'<span class="stamp-zoom-label">大きく見る</span>':'')+'</'+tag+'>'
   }).join('');
+  $('collectionGrid').querySelectorAll('button[data-stamp]').forEach(b=>{b.onclick=()=>showStamp(Number(b.dataset.stamp),b)});
   $('stampPage').textContent=(page+1)+' / '+pages;$('stampPrev').disabled=page===0;$('stampNext').disabled=page>=pages-1;
   $('drawStamp').disabled=+s.coins<1||owned.length>=catalog[u].length;
   $('drawStamp').textContent=owned.length>=catalog[u].length?'この図鑑は収集済み':'ガチャを1回まわす';
   document.querySelectorAll('[data-rarity]').forEach(b=>b.classList.toggle('chosen',+b.dataset.rarity===filter));
  }
- // Only collected stamps can be opened. Keep unrevealed artwork hidden.
- const detail=document.createElement('dialog');
- detail.className='stamp-detail';detail.setAttribute('aria-labelledby','stampDetailName');
- detail.innerHTML='<button type="button" class="quiet stamp-close" aria-label="閉じる">閉じる</button><div class="stamp-detail-art" role="img"></div><h2 id="stampDetailName"></h2><p class="stamp-detail-rarity"></p>';
+ // A regular overlay works with mouse, touch and keyboard without relying
+ // on HTMLDialogElement.showModal support.
+ const detail=document.createElement('div');
+ detail.className='stamp-overlay';detail.hidden=true;
+ detail.innerHTML='<div class="stamp-overlay-panel" role="dialog" aria-modal="true" aria-labelledby="stampDetailName" tabindex="-1"><button type="button" class="quiet stamp-close">閉じる</button><div class="stamp-detail-art" role="img"></div><h2 id="stampDetailName"></h2><p class="stamp-detail-rarity"></p></div>';
  document.body.appendChild(detail);
- let returnFocus=null;
+ const closeButton=detail.querySelector('.stamp-close');
+ let returnFocus=null,previousOverflow='';
  function showStamp(id,trigger){
   const item=catalog[collectionUnit].find(x=>x.id===id);
   if(!item||!(read().owned[collectionUnit]||[]).includes(id))return;
@@ -49,12 +52,21 @@
   artwork.setAttribute('aria-label',item.name);
   detail.querySelector('h2').textContent=item.name;
   detail.querySelector('p').textContent=categories[collectionUnit]+' ・ '+rarity[item.rarity];
-  returnFocus=trigger;detail.showModal();
+  returnFocus=trigger;previousOverflow=document.body.style.overflow;
+  detail.hidden=false;document.body.style.overflow='hidden';closeButton.focus();
  }
- $('collectionGrid').addEventListener('click',e=>{const b=e.target.closest('[data-stamp]');if(b)showStamp(+b.dataset.stamp,b)});
- detail.querySelector('button').onclick=()=>detail.close();
- detail.addEventListener('click',e=>{if(e.target===detail)detail.close()});
- detail.addEventListener('close',()=>{returnFocus?.focus();returnFocus=null});
+ function closeStamp(){
+  detail.hidden=true;document.body.style.overflow=previousOverflow;
+  if(returnFocus&&returnFocus.isConnected)returnFocus.focus();
+  returnFocus=null;
+ }
+ closeButton.onclick=closeStamp;
+ detail.addEventListener('click',e=>{if(e.target===detail)closeStamp()});
+ document.addEventListener('keydown',e=>{
+  if(detail.hidden)return;
+  if(e.key==='Escape'){e.preventDefault();closeStamp()}
+  if(e.key==='Tab'){e.preventDefault();closeButton.focus()}
+ });
  function openCollection(u=0){collectionUnit=u;page=0;filter=0;$('collectionUnit').value=String(u);$('drawResult').innerHTML='';collection();show('collectionScreen')}
  function drawStamp(){
   const s=read(),u=collectionUnit,owned=s.owned[u]||[],left=catalog[u].filter(x=>!owned.includes(x.id));
