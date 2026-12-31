@@ -1,0 +1,24 @@
+/* Use real images for sheet crops so decoding works in mobile browsers. */
+.collect-art.stamp-crop {
+ position:relative;
+ display:block;
+ overflow:hidden;
+ isolation:isolate;
+}
+.stamp-crop img {
+ position:absolute;
+ display:block;
+ max-width:none!important;
+ max-height:none!important;
+ object-fit:fill;
+ pointer-events:none;
+ user-select:none;
+}
+.stamp-detail-art > .stamp-crop {
+ width:100%;
+ height:auto;
+ aspect-ratio:1;
+ border:0;
+ border-radius:inherit;
+}
+.gacha-result .stamp-crop { border:0 }

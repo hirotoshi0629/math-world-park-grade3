@@ -70,7 +70,10 @@
  }
  function art(u,id){
   const a=stampImage(u,id);
-  return '<span class="collect-art" aria-hidden="true"><i style="--sheet:url('+a.url+');--x:'+a.x+'%;--y:'+a.y+'%;--size:'+a.size+'%"></i></span>';
+  const columns=a.size===300?3:5;
+  const x=Math.round(a.x*(columns-1)/100),y=Math.round(a.y*(columns-1)/100);
+  const src=new URL(a.url,document.baseURI).href;
+  return '<span class="collect-art stamp-crop" aria-hidden="true"><img src="'+esc(src)+'" alt="" decoding="async" style="width:'+(columns*100)+'%;height:'+(columns*100)+'%;left:'+(-100*x)+'%;top:'+(-100*y)+'%"></span>';
  }
  function mystery(){return '<span class="collect-art mystery" aria-hidden="true">?</span>'}
  function collection(){
@@ -101,10 +104,8 @@
  function showStamp(id,trigger){
   const item=catalog[collectionUnit].find(x=>x.id===id);
   if(!item||!(read().owned[collectionUnit]||[]).includes(id))return;
-  const a=stampImage(collectionUnit,id),artwork=detail.querySelector('.stamp-detail-art');
-  artwork.style.backgroundImage='url('+new URL(a.url,document.baseURI).href+')';
-  artwork.style.backgroundSize=a.size+'% '+a.size+'%';
-  artwork.style.backgroundPosition=a.x+'% '+a.y+'%';
+  const artwork=detail.querySelector('.stamp-detail-art');
+  artwork.innerHTML=art(collectionUnit,id);
   artwork.setAttribute('aria-label',item.name);
   detail.querySelector('h2').textContent=item.name;
   detail.querySelector('p').textContent=categories[collectionUnit]+' ・ '+rarity[item.rarity]+' ・ '+rewards.names[stampLevels[collectionUnit][id]];
