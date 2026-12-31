@@ -221,6 +221,7 @@
  $('unitGacha').onclick=()=>openCollection(currentUnit);
  const tag=(q,t,l)=>q.tags.includes(t+':'+l);
  function pick(pool,count){
+  if(count<=0)return [];
   let seen;try{seen=new Set(JSON.parse(localStorage.getItem('park-seen-p4')||'[]'))}catch{seen=new Set()}
   const groups=new Map();
   for(const q of shuffle(pool)){
@@ -247,21 +248,37 @@
  function launch(){
   mode='park4';globalRun=false;
   if(topic===null)return;
-  const bank=[...parkBank.generateUnit(currentUnit),...atlasReasoning.generate(currentUnit)];
-  const pool=bank.filter(q=>topic<0?q.tags.some(t=>t.endsWith(':'+level)):tag(q,topic,level));
+  // Retire the old test-style reasoning bank and its derived variants.
+  const bank=parkBank.generateUnit(currentUnit).filter(q=>!q.reasoning&&!/教研|学力検査|CBT|CRT/i.test(q.prompt));
+  const applications=[...atlasApplicationPractice.generate(currentUnit),...atlasTopicApplications.generate(currentUnit),...atlasTopicApplicationExtra.generate(currentUnit),...atlasLessonApplications.generate(currentUnit)].map(q=>{
+   if(!q.choices)return q;
+   // Move the correct answer with its label, so it is not always A.
+   const shift=Math.floor(Math.random()*q.choices.length);
+   const ordered=q.choices.slice(shift).concat(q.choices.slice(0,shift));
+   const correct=q.choices.find(c=>c[0]===q.answer)?.[1];
+   const choices=ordered.map((c,i)=>['ABCD'[i],c[1]]);
+   return {...q,choices,answer:choices.find(c=>c[1]===correct)[0]};
+  });
+  // The former level-2 bank includes test-style tasks. Use the reviewed
+  // classroom applications for hard practice, with standard exercises for coverage.
+  const baseLevel=level===2?1:level;
+  const pool=bank.filter(q=>topic<0?q.tags.some(t=>t.endsWith(':'+baseLevel)):tag(q,topic,baseLevel));
   const selected=[],used=new Set();
   const take=q=>{if(q&&!used.has(q.id)){selected.push(q);used.add(q.id)}};
-  const reasoning=pool.filter(q=>q.reasoning);
+  // Application tasks are original classroom tasks, with no test-style reasoning bank.
+  const applicationPool=applications.filter(q=>topic<0||tag(q,topic,2));
   const required=topic<0?5:level===2?3:0;
-  // In a summary, spread reasoning questions across different topics first.
-  if(topic<0){
-   const order=shuffle([...new Set(reasoning.map(q=>q.topic))]);
-   for(const t of order){if(selected.length>=required)break;take(pick(reasoning.filter(q=>q.topic===t),1)[0])}
-  }else{
-   for(const q of pick(reasoning,required))take(q);
+  if(required){
+   const families=shuffle([...new Set(applicationPool.map(q=>q.family))]);
+   for(const family of families){
+    if(selected.length>=required)break;
+    take(pick(applicationPool.filter(q=>q.family===family),1)[0]);
+   }
+   if(selected.length<required)for(const q of pick(applicationPool.filter(q=>!used.has(q.id)),required-selected.length))take(q);
   }
-  if(selected.length<required)for(const q of pick(reasoning.filter(q=>!used.has(q.id)),required-selected.length))take(q);
-  const ordinary=pool.filter(q=>!q.reasoning);
+  // Hard practice uses the new application bank. Other levels keep their
+  // regular exercises; summaries sample every lesson before filling the set.
+  const ordinary=pool.filter(q=>!q.reasoning&&!q.id.startsWith('review-legacy-'));
   // Preserve the fraction comparison equality practice in topic sessions.
   if(currentUnit===15&&topic===4){
    const equal=ordinary.filter(q=>q.choices?.find(c=>c[0]===q.answer)?.[1]==='＝');
@@ -269,12 +286,14 @@
   }
   if(topic<0){
    for(let t=0;t<topics[currentUnit].length;t++){
-    if(selected.some(q=>tag(q,t,level)))continue;
-    take(pick(ordinary.filter(q=>tag(q,t,level)&&!used.has(q.id)),1)[0]);
+    if(selected.some(q=>q.tags.some(x=>x.startsWith(t+':'))))continue;
+    const matching=ordinary.filter(q=>tag(q,t,baseLevel)&&!used.has(q.id));
+    take(pick(matching.length?matching:bank.filter(q=>q.tags.some(x=>x.startsWith(t+':'))&&!used.has(q.id)),1)[0]);
    }
   }
   const count=topic<0?20:10;
   for(const q of pick(ordinary.filter(q=>!used.has(q.id)),count-selected.length))take(q);
+  if(selected.length<count)for(const q of pick(bank.filter(q=>!used.has(q.id)&&q.tags.some(t=>topic<0||t.startsWith(topic+':'))),count-selected.length))take(q);
   questions=shuffle(selected);
   qIndex=0;results=[];sessionReward=null;show('quiz');renderQuestion()
  }
@@ -296,7 +315,7 @@
   const q=questions[qIndex];if(!q)return;if(globalRun)currentUnit=q.bankUnit;oldRender();
   if(q.diagram){$('qVisual').hidden=false;$('qVisual').innerHTML=window.atlasDiagram(q.diagram)}
   $('quizUnit').textContent=units[currentUnit][0]+' ・ '+(topic<0?'単元のまとめ':q.skill)+' ・ '+['やさしい','ふつう','むずかしい'][level];
-  $('qType').textContent=topic<0?'単元のまとめ': ['基本','標準','応用'][level];
+  $('qType').textContent=topic<0?'単元のまとめ': ['基本','標準','活用'][level];
   $('questionCount').textContent=(qIndex+1)+' / '+questions.length;$('progressBar').style.width=(qIndex+1)/questions.length*100+'%';
   try{let seen=new Set(JSON.parse(localStorage.getItem('park-seen-p4')||'[]'));seen.add(q.id);localStorage.setItem('park-seen-p4',JSON.stringify([...seen]))}catch{}
  };

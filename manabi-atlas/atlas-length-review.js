@@ -1,6 +1,6 @@
 // Grade 3 length practice. All measurements describe a concrete object or route.
 (function(root){
- const originalBank=root.parkBank.generateUnit, originalReason=root.atlasReasoning.generate;
+ const originalBank=root.parkBank.generateUnit, originalReason=root.atlasReasoning?.generate||(()=>[]);
  const names=root.parkCurriculum[7].map(x=>x[0]);
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const svg=(h,body,label)=>'<svg viewBox="0 0 400 '+h+'" role="img" aria-label="'+esc(label)+'">'+body+'</svg>';
@@ -142,5 +142,5 @@
   cache=out;return out;
  }
  root.parkBank.generateUnit=function(u){return u===7?build():originalBank(u)};
- root.atlasReasoning.generate=function(u){return u===7?[]:originalReason(u)};
+ if(root.atlasReasoning)root.atlasReasoning.generate=function(u){return u===7?[]:originalReason(u)};
 })(window);
