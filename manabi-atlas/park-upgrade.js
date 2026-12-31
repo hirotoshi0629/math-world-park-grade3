@@ -20,7 +20,11 @@
  let page=0,filter=0,topic=null,level=1,collectionUnit=0,globalRun=false;
  // Keep each rarity together in the catalogue, independent of image position.
  const sorted=u=>[...catalog[u]].sort((a,b)=>a.rarity-b.rarity||a.id-b.id);
- function art(u,id){let x=id%10,y=Math.floor(id/10);return '<span class="collect-art" style="--sheet:url(assets/stamps-v5/u'+(u+1)+'.webp);--x:'+(-x*60)+'px;--y:'+(-y*60)+'px" aria-hidden="true"><i></i></span>'}
+ function art(u,id){
+  const index=[...catalog[u]].sort((a,b)=>a.id-b.id).findIndex(x=>x.id===id);
+  const half=Math.floor(index/25),cell=index%25,x=cell%5,y=Math.floor(cell/5);
+  return '<span class="collect-art" style="--sheet:url(assets/stamps-redrawn/u'+(u+1)+'h'+half+'.webp);--x:'+(x*25)+'%;--y:'+(y*25)+'%" aria-hidden="true"><i></i></span>'
+ }
  function mystery(){return '<span class="collect-art mystery" aria-hidden="true">?</span>'}
  function collection(){
   const s=read(),u=collectionUnit,owned=(s.owned[u]||[]).filter(id=>catalog[u].some(x=>x.id===id)),items=sorted(u).filter(x=>filter===0||x.rarity===filter-1);
@@ -41,15 +45,18 @@
  detail.className='stamp-overlay';detail.hidden=true;
  detail.innerHTML='<div class="stamp-overlay-panel" role="dialog" aria-modal="true" aria-labelledby="stampDetailName" tabindex="-1"><button type="button" class="quiet stamp-close">閉じる</button><div class="stamp-detail-art" role="img"></div><h2 id="stampDetailName"></h2><p class="stamp-detail-rarity"></p></div>';
  document.body.appendChild(detail);
- const detailAssets=new URL('assets/stamps-detail/',document.baseURI);
+ const detailAssets=new URL('assets/stamps-redrawn/',document.baseURI);
  const closeButton=detail.querySelector('.stamp-close');
  let returnFocus=null,previousOverflow='';
  function showStamp(id,trigger){
   const item=catalog[collectionUnit].find(x=>x.id===id);
   if(!item||!(read().owned[collectionUnit]||[]).includes(id))return;
-  const x=id%10,y=Math.floor(id/10),artwork=detail.querySelector('.stamp-detail-art');
-  artwork.style.backgroundImage='url('+new URL('u'+(collectionUnit+1)+'.webp',detailAssets).href+')';
-  artwork.style.backgroundPosition=(x*100/9)+'% '+(y*100/9)+'%';
+  const ordered=[...catalog[collectionUnit]].sort((a,b)=>a.id-b.id);
+  const index=ordered.findIndex(x=>x.id===id);
+  const half=Math.floor(index/25),cell=index%25;
+  const x=cell%5,y=Math.floor(cell/5),artwork=detail.querySelector('.stamp-detail-art');
+  artwork.style.backgroundImage='url('+new URL('u'+(collectionUnit+1)+'h'+half+'.webp',detailAssets).href+')';
+  artwork.style.backgroundPosition=(x*25)+'% '+(y*25)+'%';
   artwork.setAttribute('aria-label',item.name);
   detail.querySelector('h2').textContent=item.name;
   detail.querySelector('p').textContent=categories[collectionUnit]+' ・ '+rarity[item.rarity];

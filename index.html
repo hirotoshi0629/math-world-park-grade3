@@ -22,7 +22,7 @@
 .level-panel{margin-top:22px;padding:18px;background:#f0f8fe;border-radius:20px}.level-panel h2{font-size:20px;margin:0 0 12px}.level-buttons{display:flex;gap:8px;flex-wrap:wrap}.level-buttons button{border:2px solid #d4e4ef}.level-panel .primary,.level-panel #unitGacha{margin:6px 8px 6px 0}
 .collect-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0}.collect-card{border:1px solid #d2e3f0;border-radius:16px;padding:10px 4px;background:linear-gradient(145deg,#fff,#edf6fc);display:grid;justify-items:center;gap:4px;text-align:center}.collect-card small{color:#5a7897}.collect-card.locked .collect-art{filter:grayscale(1);opacity:.34}
 .collect-art{display:inline-grid;width:64px;height:64px;place-items:center;border-radius:13px;background:linear-gradient(145deg,#f9fbff,#dbe9f5);border:2px solid #a4b9cc;flex:none;overflow:hidden}
-.collect-art i{display:block;width:60px;height:60px;background-image:var(--sheet);background-size:600px 600px;background-position:var(--x) var(--y);background-repeat:no-repeat}
+.collect-art i{display:block;width:60px;height:60px;background-image:var(--sheet);background-size:500% 500%;background-position:var(--x) var(--y);background-repeat:no-repeat}
 
 #drawResult{display:flex;gap:12px;align-items:center;margin:12px 0}#collectionUnit{width:100%;padding:12px;border:2px solid #c8dfef;border-radius:12px;background:white;font:inherit;color:var(--ink)}
 @media(max-width:600px){.collect-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#skillList{grid-template-columns:1fr}}
@@ -57,7 +57,7 @@ body,button,input,select,textarea,svg text,.mass-unit,.frac,.fraction-entry{font
 .stamp-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#18324d99;padding:16px;overflow:auto}
 .stamp-overlay-panel{width:min(92vw,440px);max-height:90vh;overflow:auto;border:2px solid #b8d2e4;border-radius:24px;padding:20px;color:#173854;background:#fffdf7;text-align:center;box-shadow:0 16px 60px #19334e44}
 .stamp-overlay-panel .stamp-close{display:block;margin:0 0 12px auto;cursor:pointer}
-.stamp-detail-art{width:min(76vw,360px);max-width:100%;aspect-ratio:1;background-size:1000% 1000%;background-repeat:no-repeat;margin:auto;border-radius:14px}
+.stamp-detail-art{width:min(76vw,360px);max-width:100%;aspect-ratio:1;background-size:500% 500%;background-repeat:no-repeat;margin:auto;border-radius:14px;background-color:#f8f8f8}
 .stamp-overlay-panel h2{margin:14px 0 4px}.stamp-overlay-panel p{margin:0;color:#486784}
 </style>
 </head>
@@ -112,7 +112,7 @@ body,button,input,select,textarea,svg text,.mass-unit,.frac,.fraction-entry{font
 <script src="question-banks.js"></script>
 <script src="question-engine.js"></script>
 <script src="progress-store.js"></script>
-<script src="curriculum.js"></script><script src="large-bank.js"></script><script src="stamp-names.js"></script><script src="stamp-catalog.js"></script>
+<script src="curriculum.js?v=large-numbers-1"></script><script src="large-bank.js"></script><script src="stamp-names.js"></script><script src="stamp-catalog.js"></script>
 <script>
 const units=[
 ['九九の表とかけ算','かけ算ファクトリー','九九のきまり、10や0のかけ算、□に入る数'],['わり算','かけ算ファクトリー','分け方、かけ算との関係、答えが10をこえるわり算'],['たし算とひき算の筆算','かけ算ファクトリー','位をそろえた筆算と計算の工夫'],['時こくと時間','くらしの通り','時こく、時間、分、秒'],['一万をこえる数','数の広場','一億までの数、10倍・100倍・1000倍、10でわる'],['表とグラフ','データラボ','表や棒グラフを読んだり、整理したりする'],['たし算とひき算','かけ算ファクトリー','暗算や計算の工夫'],['長さ','くらしの通り','巻尺、kmとm、長さの見積もり'],['あまりのあるわり算','かけ算ファクトリー','あまりの意味と、場面に合った答え方'],['重さ','くらしの通り','g・kg・t、はかり、重さの計算'],['円と球','図形アトリエ','円、中心、半径、直径、球'],['何倍でしょう','くらしの通り','何倍かや、何倍か分かっている数を考える'],['計算のじゅんじょ','かけ算ファクトリー','3つの数のかけ算と、先に計算するまとまり'],['1けたをかけるかけ算の筆算','かけ算ファクトリー','2桁・3桁×1桁、繰り上がり、暗算'],['式と計算','かけ算ファクトリー','数のまとまりを見つけて計算する'],['分数','分数・小数ガーデン','分数の表し方、数直線、同じ分母の計算'],['三角形','図形アトリエ','辺の長さによるなかま分けと、正三角形のしきつめ'],['小数','分数・小数ガーデン','小数の表し方、数直線、たし算とひき算'],['2けたをかけるかけ算の筆算','かけ算ファクトリー','2桁×2桁、3桁×2桁'],['□を使った式','数の広場','場面を□の式に表す']
@@ -183,7 +183,7 @@ function drawStrokes(){const r=wrap.getBoundingClientRect();ctx.clearRect(0,0,r.
 function saveCanvas(){if(questions[qIndex])sessionStorage.setItem('memo-'+questions[qIndex].id,canvas.toDataURL())}function restoreCanvas(id){strokes=[];ctx.clearRect(0,0,canvas.width,canvas.height);const data=sessionStorage.getItem('memo-'+id);if(data){const img=new Image();img.onload=()=>{const r=wrap.getBoundingClientRect();ctx.drawImage(img,0,0,r.width,r.height)};img.src=data}}
 canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);const r=canvas.getBoundingClientRect();currentStroke={erase:erasing,points:[{x:e.clientX-r.left,y:e.clientY-r.top}]};strokes.push(currentStroke);saveCanvas()});canvas.addEventListener('pointermove',e=>{if(!currentStroke)return;const r=canvas.getBoundingClientRect();currentStroke.points.push({x:e.clientX-r.left,y:e.clientY-r.top});drawStrokes();saveCanvas()});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>canvas.addEventListener(ev,()=>{currentStroke=null}));$('penTool').onclick=()=>{erasing=false;$('penTool').classList.add('active');$('eraserTool').classList.remove('active')};$('eraserTool').onclick=()=>{erasing=true;$('eraserTool').classList.add('active');$('penTool').classList.remove('active')};$('undoTool').onclick=()=>{strokes.pop();drawStrokes();saveCanvas()};$('clearTool').onclick=()=>{strokes=[];drawStrokes();saveCanvas()};$('gridTool').onclick=()=>{grid=!grid;wrap.classList.toggle('plain',!grid);$('gridTool').textContent=grid?'白紙にする':'マス目にする'};window.addEventListener('resize',()=>{if($('quiz').classList.contains('active')){const data=canvas.toDataURL();resizeCanvas();restoreCanvas(questions[qIndex]?.id)}});drawHomeRecommendation();drawMap();
 </script>
-<script src="atlas-pages.js"></script>
+<script src="atlas-pages.js?v=large-numbers-1"></script>
 <script src="atlas-visuals.js"></script>
 <script src="atlas-study-visuals.js"></script>
 <script src="atlas-fraction-relations.js"></script>
@@ -192,7 +192,7 @@ canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);
 <script src="park-bank-v2.js"></script>
 <script src="atlas-decimal-review.js"></script>
 <script src="atlas-ratio-studies.js"></script>
-<script src="atlas-level-review.js"></script>
-<script src="park-upgrade.js?v=stamp-detail-1"></script>
+<script src="atlas-level-review.js?v=large-numbers-1"></script>
+<script src="park-upgrade.js?v=stamp-redrawn-3"></script>
 </body>
 </html>

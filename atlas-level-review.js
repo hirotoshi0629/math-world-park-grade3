@@ -17,6 +17,50 @@
   const choose=(p,right,wrong,e,h,d=null)=>Q(p,right,e,h,'',d,[right,...wrong]);
   const plus=(p,v,e,h,unit='',d=null)=>num(p,v,e,h,unit,d);
   const mul=(p,v,e,h,unit='',d=null)=>num(p,v,e,h,unit,d);
+  if(u===4){
+   const base=10000*a+1000*b+100*c+10*(s%10)+(s%9);
+   const big=10000000*(1+a%8)+1000000*b+10000*c+100*(s%10);
+   const placeNames=['一','十','百','千','一万','十万','百万','千万','一億'];
+   const ptable=(v,len)=>D('place',{digits:String(v).padStart(len,'0').split('').map(Number),labels:placeNames.slice(0,len).reverse()});
+   if(t===0){
+    let v=l===0?a*10000:l===1?base:10000*a+100*b+c;
+    return s%2?num(kanji(v)+'を数字で書きましょう。',v,'数字では'+v+'です。','一万、千、百、十、一の順に位をそろえよう。'):num(v+'を漢字で書きましょう。',kanji(v),'読み方を位ごとにまとめます。','一万のまとまりから順に読もう。');
+   }
+   if(t===1){
+    let v=l===2?1000*a+100*b:base,k=l===0?4:l===1?3:2;
+    return l===2?num((a*1000+b*100)+'は1000を何こと100を何こ合わせた数ですか。1000のこ数、100のこ数の順に「'+a+'と'+b+'」のように入力しましょう。',a+'と'+b,'1000が'+a+'こ、100が'+b+'こです。','まず1000のまとまりを数え、残りを100で数えよう。'):
+     num(v+'の'+placeNames[k]+'の位の数字は何ですか。',Math.floor(v/10**k)%10,placeNames[k]+'の位は右から'+(k+1)+'番目です。','右から一、十、百、千、一万と数えよう。','',ptable(v,5));
+   }
+   if(t===2){
+    let v=big;return l===0?num(kanji(v)+'を数字で書きましょう。',v,'数字では'+v+'です。','万より右の4けたをそろえよう。'):l===1?num(v+'を漢字で書きましょう。',kanji(v),'万のまとまりを先に読みます。','右から4けたずつ区切って読もう。'):num(v+'を数字の位に分けて読み、漢字で書きましょう。',kanji(v),'万のまとまりと残りを順に読みます。','千万、百万、十万、一万の位を見よう。');
+   }
+   if(t===3){
+    let k=l===0?7:l===1?5:4,v=10**k*(1+a%8);
+    return l===0?num('10000000を10こ集めた数を数字で書きましょう。',100000000,'10000000を10こ集めると一億です。','千万を10こ集めよう。'):l===1?num(v+'は100000を何こ集めた数ですか。',v/100000,'100000でわります。','十万のまとまりはいくつあるかな。'):num(v+'は1000を何こ集めた数ですか。',v/1000,'1000のまとまりを数えます。','1000でわって考えよう。');
+   }
+   if(t===4){
+    let v=l===0?base:big,other=v+(l===0?100:l===1?10000:10)*(1+s%3);
+    if(s%7===0)other=v;
+    let left=s%2?v:other,right=s%2?other:v,sign=left<right?'＜':left>right?'＞':'＝';
+    return choose(left+' □ '+right+' の□に入る記号を選びましょう。',sign,['＜','＞','＝'].filter(z=>z!==sign),'同じ位の数字を左からくらべます。','左から順に見て、初めて数字がちがう位を見つけよう。');
+   }
+   if(t===5){
+    let step=l===0?1000:l===1?10000:100000,start=(2+a)*step,mark=1+b%5;
+    return num('数直線の赤い点が表す数を数字で答えましょう。',start+step*mark,'左はしから'+mark+'目盛り進みます。','数字のある目盛りの間を数えて、1目盛りの数を求めよう。','',D('bigline',{start,step,count:6,mark,labels:[0,3,6]}));
+   }
+   if(t===6){
+    let v=l===0?12000+a*1000:l===1?big:base*10, w=l===0?6000:l===1?10000*b:1000*c,op=s%2?'＋':'－';
+    return num(v+op+w+' を計算しましょう。',op==='＋'?v+w:v-w,v+op+w+'＝'+(op==='＋'?v+w:v-w)+'です。','位をそろえて、一の位から計算しよう。');
+   }
+   if(t===7){
+    let m=l===0?10:l===1?100:1000,v=l===2?base:10*a+b;
+    return num(v+'×'+m+' を計算しましょう。',v*m,'位のまとまりが'+m+'倍になります。','10倍で位が1つ左に動きます。何回動くか考えよう。');
+   }
+   if(t===8){
+    let v=l===0?100*a:l===1?base:1000000*(1+a%8)+10000*b;
+    return l===2?num('ある数を10でわると'+v+'になりました。もとの数を数字で書きましょう。',v*10,'もとの数は'+v+'×10です。','10でわる前に戻すには10倍します。'):num(v*10+'÷10 を計算しましょう。',v,'10でわると位が1つ右に動きます。','10のまとまりを考えよう。');
+   }
+  }
   // Dedicated tasks for topics that need their own representation.
   if(u===2&&t===2){
    let p=2000+a*100+b*10+c,q=100*b+10*c+7;
@@ -347,7 +391,7 @@
   });
   // Supplement sparse topics with previously reviewed items, keeping one copy
   // of each displayed question and never replacing the kanji conversion tasks.
-  if(legacyBank){
+  if(legacyBank&&u!==4){
    let legacy=null;
    for(let t=0;t<root.parkCurriculum[u].length;t++)for(let l=0;l<3;l++){
     let count=out.filter(q=>q.topic===t&&q.level===l).length;
