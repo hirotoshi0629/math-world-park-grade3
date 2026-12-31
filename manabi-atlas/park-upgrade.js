@@ -18,32 +18,30 @@
  function levelKey(u,t){return u+':'+t}
  function levelRecord(u,t){
   const raw=readLevels()[levelKey(u,t)]||{};
-  return {unlocked:Math.max(0,Math.min(2,Number(raw.unlocked)||0)),scores:Array.isArray(raw.scores)?raw.scores:[null,null,null]};
+  return {unlocked:2,scores:Array.isArray(raw.scores)?raw.scores:[null,null,null]};
  }
  function saveLevelResult(u,t,l,correct,total){
   if(!Number.isInteger(u)||!Number.isInteger(t)||l<0||l>2||!total)return false;
   const all=readLevels(),r=levelRecord(u,t);
-  if(l>r.unlocked)return false;
   r.scores[l]=[correct,total];
-  const before=r.unlocked;
-  if(correct*5>=total*4)r.unlocked=Math.max(r.unlocked,Math.min(2,l+1));
+  r.unlocked=2;
   all[levelKey(u,t)]=r;
   try{localStorage.setItem(progressKey,JSON.stringify(all))}catch{}
-  return r.unlocked>before;
+  return false;
  }
  function updateLevelButtons(){
   const r=topic===null?{unlocked:0,scores:[]}:levelRecord(currentUnit,topic);
   document.querySelectorAll('[data-level]').forEach(b=>{
    const l=+b.dataset.level;
-   b.disabled=topic===null?l>0:l>r.unlocked;
+   b.disabled=topic===null;
    b.classList.toggle('chosen',l===level);
    b.setAttribute('aria-pressed',String(l===level));
-   b.title=b.disabled?'前の難しさで80％以上正解すると選べます':'';
+   b.title=b.disabled?'先に学びたい内容を選んでください':'';
   });
   const status=$('levelProgress');
   if(status)status.textContent=topic===null?'学びたい内容を選んでください。':levelNames.map((name,l)=>{
    const score=r.scores[l],pct=Array.isArray(score)&&score[1]?Math.round(score[0]/score[1]*100)+'％':'未挑戦';
-   return name+'：'+(l>r.unlocked?'ロック中':pct);
+   return name+'：'+pct;
   }).join('　・　');
  }
  // Keep each rarity together in the catalogue, independent of image position.
@@ -225,7 +223,7 @@
   document.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>chooseTopic(+b.dataset.topic));$('topicChosen').textContent='まだえらんでいません';$('topicStart').disabled=true;
   updateLevelButtons();show('unit')
  };
- document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{const l=+b.dataset.level;if(topic===null||l>levelRecord(currentUnit,topic).unlocked)return;level=l;updateLevelButtons()});
+ document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{const l=+b.dataset.level;if(topic===null)return;level=l;updateLevelButtons()});
  $('unitGacha').onclick=()=>openCollection(currentUnit);
  const tag=(q,t,l)=>q.tags.includes(t+':'+l);
  function pick(pool,count){
@@ -254,7 +252,7 @@
  }
  function launch(){
   mode='park4';globalRun=false;
-  if(topic===null||level>levelRecord(currentUnit,topic).unlocked)return;
+  if(topic===null)return;
   const bank=[...parkBank.generateUnit(currentUnit),...atlasReasoning.generate(currentUnit)];
   const pool=bank.filter(q=>topic<0?q.tags.some(t=>t.endsWith(':'+level)):tag(q,topic,level));
   const selected=[],used=new Set();

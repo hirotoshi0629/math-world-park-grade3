@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const source=fs.readFileSync(__dirname+'/park-upgrade.js','utf8');
+const code=source.slice(source.indexOf(" const progressKey="),source.indexOf(" // Keep each rarity"));
+const storage=new Map(),buttons=[0,1,2].map(i=>({dataset:{level:String(i)},classList:{toggle(){}},setAttribute(){}})),status={};
+const context={localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},document:{querySelectorAll:()=>buttons},$:()=>status,currentUnit:0,topic:0,level:0};
+vm.createContext(context);
+vm.runInContext(code+';this.api={saveLevelResult,levelRecord,updateLevelButtons};',context);
+const {saveLevelResult:save,levelRecord:read,updateLevelButtons:update}=context.api;
+storage.set('atlas-difficulty-v1',JSON.stringify({'0:0':{unlocked:0,scores:[[7,10],null,null]}}));
+update();assert.deepEqual(buttons.map(b=>b.disabled),[false,false,false]);
+assert.equal(read(0,0).scores[0][0],7);
+save(0,0,2,6,10);assert.equal(read(0,0).scores[2][0],6);
+save(1,-1,1,12,20);assert.equal(read(1,-1).scores[1][0],12);
+context.topic=null;update();assert.deepEqual(buttons.map(b=>b.disabled),[true,true,true]);
+console.log('All difficulty levels available after topic selection; previous scores retained');
