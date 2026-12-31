@@ -35,12 +35,13 @@
  [2,15,28,37,49,58,66,79,88,99],[8,19,27,38,49,56,68,77,89,98]
  ];
  const levels=['ノーマル','レア','レジェンド'];
+ const names=typeof module!=='undefined'&&module.exports?require('./stamp-names.js'):root.parkStampNames;
  const catalog=rows.map((groups,u)=>{
   const legendary=new Set(legends[u]);
   // Later, more unusual subjects are preferred for rare entries.
   const rareOrder=Array.from({length:100},(_,i)=>i).filter(i=>!legendary.has(i)).sort((a,b)=>b-a);
   const rare=new Set(rareOrder.slice(0,30));
-  return Array.from({length:100},(_,i)=>({id:i,name:groups[Math.floor(i/10)]+' '+String(i%10+1).padStart(2,'0'),rarity:legendary.has(i)?2:rare.has(i)?1:0}));
+  return Array.from({length:100},(_,i)=>({id:i,name:names[u][i],rarity:legendary.has(i)?2:rare.has(i)?1:0}));
  });
  const api={catalog,levels};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.parkStampCatalog=api;

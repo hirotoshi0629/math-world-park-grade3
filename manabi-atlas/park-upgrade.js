@@ -64,7 +64,9 @@
    const group=Math.floor(oldIndex/9),cell=oldIndex%9;
    return {url:'assets/stamps-hd/u'+(u+1)+'g'+group+'.webp?v=hd-1',x:(cell%3)*50,y:Math.floor(cell/3)*50,size:300};
   }
-  return {url:'assets/stamps-detail/u'+(u+1)+'.webp?v=full-1',x:(id%10)*100/9,y:Math.floor(id/10)*100/9,size:1000};
+  const remaining=Array.from({length:100},(_,i)=>i).filter(i=>!previousIds[u].includes(i));
+  const index=remaining.indexOf(id),group=Math.floor(index/25),cell=index%25;
+  return {url:'assets/stamps-sharp/u'+(u+1)+'h'+group+'.webp?v=sharp-2',x:(cell%5)*25,y:Math.floor(cell/5)*25,size:500};
  }
  function art(u,id){
   const a=stampImage(u,id);
@@ -264,6 +266,7 @@
   topic=-1;level=0;launch()
  };
  $('globalChallenge').onclick=launchGlobal;
+ $('homeChallenge').onclick=launchGlobal;
  // Count current and earlier answers without discarding saved history.
  window.drawHomeRecommendation=function(){
   let stats=units.map((_,i)=>{let rows=Object.values(window.progressStore.readUnit(i+1));return {i,a:rows.reduce((n,r)=>n+r.attempts,0),c:rows.reduce((n,r)=>n+r.correct,0)}});

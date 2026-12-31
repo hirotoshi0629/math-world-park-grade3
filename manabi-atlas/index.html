@@ -76,7 +76,7 @@ body,button,input,select,textarea,svg text,.mass-unit,.frac,.fraction-entry{font
  </div>
  <div class="region-grid" style="margin-top:18px">
   <button class="region home-recommend" id="homeRecommended"><h3>今日のおすすめ</h3><p id="homeRecommendationText">記録を見て、ぴったりの単元を選ぶよ。</p><span class="unit-tag" id="homeRecommendationLabel">おすすめ問題へ</span></button>
-  <div class="region"><h3>10問チャレンジ</h3><p>内容やむずかしさを選んで、くり返し取り組もう。</p></div>
+  <button class="region home-recommend" id="homeChallenge"><h3>10問チャレンジ</h3><p>いろいろな単元のやさしい問題に10問挑戦しよう。</p><span class="unit-tag">10問に挑戦する →</span></button>
   <button class="region home-recommend" id="homeCollection"><h3>探検ランク＆スタンプ帳</h3><p>単元ごとの3Dスタンプをガチャで集めよう。</p><span class="unit-tag" id="homeCollectionLabel">スタンプ帳を見る →</span></button>
  </div>
 </section>
@@ -113,7 +113,7 @@ body,button,input,select,textarea,svg text,.mass-unit,.frac,.fraction-entry{font
 <script src="question-banks.js"></script>
 <script src="question-engine.js"></script>
 <script src="progress-store.js"></script>
-<script src="curriculum.js?v=large-numbers-1"></script><script src="large-bank.js"></script><script src="stamp-names.js"></script><script src="stamp-catalog.js"></script>
+<script src="curriculum.js?v=large-numbers-1"></script><script src="large-bank.js"></script><script src="stamp-names.js?v=names-2"></script><script src="stamp-catalog.js?v=names-2"></script>
 <script>
 const units=[
 ['九九の表とかけ算','かけ算ファクトリー','九九のきまり、10や0のかけ算、□に入る数'],['わり算','かけ算ファクトリー','分け方、かけ算との関係、答えが10をこえるわり算'],['たし算とひき算の筆算','かけ算ファクトリー','位をそろえた筆算と計算の工夫'],['時こくと時間','くらしの通り','時こく、時間、分、秒'],['一万をこえる数','数の広場','一億までの数、10倍・100倍・1000倍、10でわる'],['表とグラフ','データラボ','表や棒グラフを読んだり、整理したりする'],['たし算とひき算','かけ算ファクトリー','暗算や計算の工夫'],['長さ','くらしの通り','巻尺、kmとm、長さの見積もり'],['あまりのあるわり算','かけ算ファクトリー','あまりの意味と、場面に合った答え方'],['重さ','くらしの通り','g・kg・t、はかり、重さの計算'],['円と球','図形アトリエ','円、中心、半径、直径、球'],['何倍でしょう','くらしの通り','何倍かや、何倍か分かっている数を考える'],['計算のじゅんじょ','かけ算ファクトリー','3つの数のかけ算と、先に計算するまとまり'],['1けたをかけるかけ算の筆算','かけ算ファクトリー','2桁・3桁×1桁、繰り上がり、暗算'],['式と計算','かけ算ファクトリー','数のまとまりを見つけて計算する'],['分数','分数・小数ガーデン','分数の表し方、数直線、同じ分母の計算'],['三角形','図形アトリエ','辺の長さによるなかま分けと、正三角形のしきつめ'],['小数','分数・小数ガーデン','小数の表し方、数直線、たし算とひき算'],['2けたをかけるかけ算の筆算','かけ算ファクトリー','2桁×2桁、3桁×2桁'],['□を使った式','数の広場','場面を□の式に表す']
@@ -196,7 +196,7 @@ canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);
 <script src="atlas-level-review.js?v=topic-fix-6"></script>
 <script src="atlas-reasoning-extra.js?v=reasoning-1"></script>
 <script src="atlas-reasoning.js?v=reasoning-2"></script>
-<script src="park-upgrade.js?v=level-gates-1"></script>
+<script src="park-upgrade.js?v=sharp-2"></script>
 <script src="atlas-large-numbers-final.js?v=large-line-2"></script>
 <script src="atlas-number-line-display.js?v=fraction-topic-5"></script>
 </body>
