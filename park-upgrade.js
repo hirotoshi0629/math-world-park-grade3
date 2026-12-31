@@ -41,13 +41,14 @@
  detail.className='stamp-overlay';detail.hidden=true;
  detail.innerHTML='<div class="stamp-overlay-panel" role="dialog" aria-modal="true" aria-labelledby="stampDetailName" tabindex="-1"><button type="button" class="quiet stamp-close">閉じる</button><div class="stamp-detail-art" role="img"></div><h2 id="stampDetailName"></h2><p class="stamp-detail-rarity"></p></div>';
  document.body.appendChild(detail);
+ const detailAssets=new URL('assets/stamps-detail/',document.baseURI);
  const closeButton=detail.querySelector('.stamp-close');
  let returnFocus=null,previousOverflow='';
  function showStamp(id,trigger){
   const item=catalog[collectionUnit].find(x=>x.id===id);
   if(!item||!(read().owned[collectionUnit]||[]).includes(id))return;
   const x=id%10,y=Math.floor(id/10),artwork=detail.querySelector('.stamp-detail-art');
-  artwork.style.backgroundImage='url(assets/stamps-v5/u'+(collectionUnit+1)+'.webp)';
+  artwork.style.backgroundImage='url('+new URL('u'+(collectionUnit+1)+'.webp',detailAssets).href+')';
   artwork.style.backgroundPosition=(x*100/9)+'% '+(y*100/9)+'%';
   artwork.setAttribute('aria-label',item.name);
   detail.querySelector('h2').textContent=item.name;
