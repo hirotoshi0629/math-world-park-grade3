@@ -48,6 +48,14 @@ body,button,input,select,textarea,svg text,.mass-unit,.frac,.fraction-entry{font
 .atlas-unit-list{display:flex!important;flex-wrap:wrap;gap:10px;margin:18px 0}
 .atlas-unit-list .unit-card{flex:1 1 190px;text-align:left}
 </style>
+<style>
+.stamp-detail{border:2px solid #b8d2e4;border-radius:24px;padding:22px;max-width:min(90vw,340px);color:#173854;background:#fffdf7;text-align:center;box-shadow:0 16px 60px #19334e44}
+.stamp-detail::backdrop{background:#18324d88}
+.stamp-detail .stamp-close{display:block;margin:0 0 12px auto}
+.stamp-detail-art{width:min(65vw,240px);aspect-ratio:1;background-size:1000% 1000%;background-repeat:no-repeat;margin:auto;border-radius:14px}
+.stamp-detail h2{margin:14px 0 4px}.stamp-detail p{margin:0;color:#486784}
+button.collect-card.owned:hover,button.collect-card.owned:focus-visible{border-color:#368bc2;outline:2px solid #78bce3}
+</style>
 </head>
 <body>
 <div class="shell">
@@ -178,6 +186,7 @@ canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);
 <script src="atlas-variety.js"></script>
 <script src="park-bank-v2.js"></script>
 <script src="atlas-decimal-review.js"></script>
+<script src="atlas-ratio-studies.js"></script>
 <script src="park-upgrade.js"></script>
 </body>
 </html>

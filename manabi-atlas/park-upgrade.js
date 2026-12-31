@@ -27,13 +27,34 @@
   const pages=Math.ceil(items.length/20);page=Math.max(0,Math.min(page,pages-1));
   $('collectionCoins').textContent=s.coins;$('collectionProgress').textContent=owned.length+' / 50';
   $('collectionGrid').innerHTML=items.slice(page*20,page*20+20).map(item=>{
-   let has=owned.includes(item.id);return '<div class="collect-card '+(has?'owned':'locked')+'">'+(has?art(u,item.id):mystery())+'<strong>'+(has?esc(item.name):'未発見')+'</strong><small>'+rarity[item.rarity]+'</small></div>'
+   let has=owned.includes(item.id),tag=has?'button':'div';return '<'+tag+(has?' type="button" data-stamp="'+item.id+'" aria-label="'+esc(item.name)+'を大きく見る"':'')+' class="collect-card '+(has?'owned':'locked')+'">'+(has?art(u,item.id):mystery())+'<strong>'+(has?esc(item.name):'未発見')+'</strong><small>'+rarity[item.rarity]+'</small></'+tag+'>'
   }).join('');
   $('stampPage').textContent=(page+1)+' / '+pages;$('stampPrev').disabled=page===0;$('stampNext').disabled=page>=pages-1;
   $('drawStamp').disabled=+s.coins<1||owned.length>=catalog[u].length;
   $('drawStamp').textContent=owned.length>=catalog[u].length?'この図鑑は収集済み':'ガチャを1回まわす';
   document.querySelectorAll('[data-rarity]').forEach(b=>b.classList.toggle('chosen',+b.dataset.rarity===filter));
  }
+ // Only collected stamps can be opened. Keep unrevealed artwork hidden.
+ const detail=document.createElement('dialog');
+ detail.className='stamp-detail';detail.setAttribute('aria-labelledby','stampDetailName');
+ detail.innerHTML='<button type="button" class="quiet stamp-close" aria-label="閉じる">閉じる</button><div class="stamp-detail-art" role="img"></div><h2 id="stampDetailName"></h2><p class="stamp-detail-rarity"></p>';
+ document.body.appendChild(detail);
+ let returnFocus=null;
+ function showStamp(id,trigger){
+  const item=catalog[collectionUnit].find(x=>x.id===id);
+  if(!item||!(read().owned[collectionUnit]||[]).includes(id))return;
+  const x=id%10,y=Math.floor(id/10),artwork=detail.querySelector('.stamp-detail-art');
+  artwork.style.backgroundImage='url(assets/stamps-v5/u'+(collectionUnit+1)+'.webp)';
+  artwork.style.backgroundPosition=(x*100/9)+'% '+(y*100/9)+'%';
+  artwork.setAttribute('aria-label',item.name);
+  detail.querySelector('h2').textContent=item.name;
+  detail.querySelector('p').textContent=categories[collectionUnit]+' ・ '+rarity[item.rarity];
+  returnFocus=trigger;detail.showModal();
+ }
+ $('collectionGrid').addEventListener('click',e=>{const b=e.target.closest('[data-stamp]');if(b)showStamp(+b.dataset.stamp,b)});
+ detail.querySelector('button').onclick=()=>detail.close();
+ detail.addEventListener('click',e=>{if(e.target===detail)detail.close()});
+ detail.addEventListener('close',()=>{returnFocus?.focus();returnFocus=null});
  function openCollection(u=0){collectionUnit=u;page=0;filter=0;$('collectionUnit').value=String(u);$('drawResult').innerHTML='';collection();show('collectionScreen')}
  function drawStamp(){
   const s=read(),u=collectionUnit,owned=s.owned[u]||[],left=catalog[u].filter(x=>!owned.includes(x.id));
