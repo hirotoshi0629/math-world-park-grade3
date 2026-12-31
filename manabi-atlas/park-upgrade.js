@@ -7,33 +7,38 @@
   const old=JSON.parse(localStorage.getItem('park-collection-v2')||'{}');s={coins:Math.max(0,+old.coins||0),owned:{},draws:0};localStorage.setItem('park-collection-v3',JSON.stringify(s));return s
  }catch{return {coins:0,owned:{},draws:0}}};
  const save=s=>{try{localStorage.setItem('park-collection-v3',JSON.stringify(s))}catch{}};
- // Keep original IDs so existing collections remain intact. Select 50 distinct
- // illustrations per unit, retaining all legendary designs and a spread of rarities.
- const catalog=window.parkStampCatalog.catalog.map(items=>{
-  const selected=[];
-  for(let rarity=0;rarity<3;rarity++){
-   const pool=items.filter(x=>x.rarity===rarity),count=Math.min(pool.length,[25,15,10][rarity]);
-   for(let i=0;i<count;i++)selected.push(pool[Math.floor(i*pool.length/count)]);
-  }
-  return selected;
- });
+ // Keep all original IDs and the rarity assigned to each illustration.
+ const catalog=window.parkStampCatalog.catalog;
  let page=0,filter=0,topic=null,level=1,collectionUnit=0,globalRun=false;
  // Keep each rarity together in the catalogue, independent of image position.
  const sorted=u=>[...catalog[u]].sort((a,b)=>a.rarity-b.rarity||a.id-b.id);
+ // The previous edition used HD sheets for a subset of the original IDs.
+ // Retain those exact mappings and use the full 100-cell sheet for the rest.
+ const previousIds=catalog.map(items=>{
+  const selected=[];
+  for(let r=0;r<3;r++){
+   const pool=items.filter(x=>x.rarity===r),count=Math.min(pool.length,[25,15,10][r]);
+   for(let i=0;i<count;i++)selected.push(pool[Math.floor(i*pool.length/count)].id);
+  }
+  return selected.sort((a,b)=>a-b);
+ });
  function stampImage(u,id){
-  const index=[...catalog[u]].sort((a,b)=>a.id-b.id).findIndex(x=>x.id===id);
-  const group=Math.floor(index/9),cell=index%9,x=cell%3,y=Math.floor(cell/3);
-  return {url:'assets/stamps-hd/u'+(u+1)+'g'+group+'.webp?v=hd-1',x:x*50,y:y*50};
+  const oldIndex=previousIds[u].indexOf(id);
+  if(oldIndex>=0){
+   const group=Math.floor(oldIndex/9),cell=oldIndex%9;
+   return {url:'assets/stamps-hd/u'+(u+1)+'g'+group+'.webp?v=hd-1',x:(cell%3)*50,y:Math.floor(cell/3)*50,size:300};
+  }
+  return {url:'assets/stamps-detail/u'+(u+1)+'.webp?v=full-1',x:(id%10)*100/9,y:Math.floor(id/10)*100/9,size:1000};
  }
  function art(u,id){
   const a=stampImage(u,id);
-  return '<span class="collect-art" aria-hidden="true"><i style="--sheet:url('+a.url+');--x:'+a.x+'%;--y:'+a.y+'%"></i></span>';
+  return '<span class="collect-art" aria-hidden="true"><i style="--sheet:url('+a.url+');--x:'+a.x+'%;--y:'+a.y+'%;--size:'+a.size+'%"></i></span>';
  }
  function mystery(){return '<span class="collect-art mystery" aria-hidden="true">?</span>'}
  function collection(){
   const s=read(),u=collectionUnit,owned=(s.owned[u]||[]).filter(id=>catalog[u].some(x=>x.id===id)),items=sorted(u).filter(x=>filter===0||x.rarity===filter-1);
   const pages=Math.ceil(items.length/20);page=Math.max(0,Math.min(page,pages-1));
-  $('collectionCoins').textContent=s.coins;$('collectionProgress').textContent=owned.length+' / 50';
+  $('collectionCoins').textContent=s.coins;$('collectionProgress').textContent=owned.length+' / 100';
   $('collectionGrid').innerHTML=items.slice(page*20,page*20+20).map(item=>{
    let has=owned.includes(item.id),tag=has?'button':'div';return '<'+tag+(has?' type="button" data-stamp="'+item.id+'" aria-label="'+esc(item.name)+'を大きく見る"':'')+' class="collect-card '+(has?'owned':'locked')+'">'+(has?art(u,item.id):mystery())+'<strong>'+(has?esc(item.name):'未発見')+'</strong><small>'+rarity[item.rarity]+'</small>'+(has?'<span class="stamp-zoom-label">大きく見る</span>':'')+'</'+tag+'>'
   }).join('');
@@ -57,7 +62,7 @@
   if(!item||!(read().owned[collectionUnit]||[]).includes(id))return;
   const a=stampImage(collectionUnit,id),artwork=detail.querySelector('.stamp-detail-art');
   artwork.style.backgroundImage='url('+new URL(a.url,document.baseURI).href+')';
-  artwork.style.backgroundSize='300% 300%';
+  artwork.style.backgroundSize=a.size+'% '+a.size+'%';
   artwork.style.backgroundPosition=a.x+'% '+a.y+'%';
   artwork.setAttribute('aria-label',item.name);
   detail.querySelector('h2').textContent=item.name;
@@ -131,20 +136,37 @@
   return result;
  }
  function launch(){
-  mode='park4';globalRun=false;const bank=parkBank.generateUnit(currentUnit);
+  mode='park4';globalRun=false;
   if(topic===null)return;
+  const bank=[...parkBank.generateUnit(currentUnit),...atlasReasoning.generate(currentUnit)];
+  const pool=bank.filter(q=>topic<0?q.tags.some(t=>t.endsWith(':'+level)):tag(q,topic,level));
+  const selected=[],used=new Set();
+  const take=q=>{if(q&&!used.has(q.id)){selected.push(q);used.add(q.id)}};
+  const reasoning=pool.filter(q=>q.reasoning);
+  const required=topic<0?5:level===2?3:0;
+  // In a summary, spread reasoning questions across different topics first.
+  if(topic<0){
+   const order=shuffle([...new Set(reasoning.map(q=>q.topic))]);
+   for(const t of order){if(selected.length>=required)break;take(pick(reasoning.filter(q=>q.topic===t),1)[0])}
+  }else{
+   for(const q of pick(reasoning,required))take(q);
+  }
+  if(selected.length<required)for(const q of pick(reasoning.filter(q=>!used.has(q.id)),required-selected.length))take(q);
+  const ordinary=pool.filter(q=>!q.reasoning);
+  // Preserve the fraction comparison equality practice in topic sessions.
   if(currentUnit===15&&topic===4){
-   const pool=bank.filter(q=>tag(q,topic,level));
-   const equal=pool.filter(q=>q.choices?.find(c=>c[0]===q.answer)?.[1]==='＝');
-   const chosen=pick(equal,Math.min(2,equal.length)),ids=new Set(chosen.map(q=>q.id));
-   questions=shuffle([...chosen,...pick(pool.filter(q=>!ids.has(q.id)&&!equal.includes(q)),10-chosen.length)]);
+   const equal=ordinary.filter(q=>q.choices?.find(c=>c[0]===q.answer)?.[1]==='＝');
+   for(const q of pick(equal,Math.min(2,equal.length)))take(q);
   }
-  else if(topic>=0)questions=pick(bank.filter(q=>tag(q,topic,level)),10);
-  else{
-   const selected=[],used=new Set(),n=topics[currentUnit].length;
-   for(let t=0;t<n;t++){let q=pick(bank.filter(q=>tag(q,t,level)&&!used.has(q.id)),1)[0];if(q){selected.push(q);used.add(q.id)}}
-   selected.push(...pick(bank.filter(q=>q.tags.some(t=>t.endsWith(':'+level))&&!used.has(q.id)),20-selected.length));questions=shuffle(selected);
+  if(topic<0){
+   for(let t=0;t<topics[currentUnit].length;t++){
+    if(selected.some(q=>tag(q,t,level)))continue;
+    take(pick(ordinary.filter(q=>tag(q,t,level)&&!used.has(q.id)),1)[0]);
+   }
   }
+  const count=topic<0?20:10;
+  for(const q of pick(ordinary.filter(q=>!used.has(q.id)),count-selected.length))take(q);
+  questions=shuffle(selected);
   qIndex=0;results=[];show('quiz');renderQuestion()
  }
  $('topicStart').onclick=launch;
@@ -176,14 +198,14 @@
   $('correctTypes').textContent=new Set(results.filter(r=>r.correct).map(r=>r.skill)).size;
   $('typeBreakdown').innerHTML='';$('resultDetails').innerHTML=[...new Set(results.map(r=>r.skill))].map(k=>{let r=results.filter(x=>x.skill===k);return '<div class="status-item"><span>'+esc(k)+'</span><span>'+r.filter(x=>x.correct).length+'/'+r.length+'問正解</span></div>'}).join('');
   document.querySelector('#results h1').textContent=questions.length+'問、おつかれさま！';document.querySelector('#results .summary-grid .stat:last-child strong').textContent=questions.length;
-  if(results.length===questions.length){let s=read();s.coins++;save(s);$('challengeReward').innerHTML='<strong>ガチャコインを1枚もらったよ！</strong><button class="primary" id="resultGacha">スタンプガチャへ</button>';$('resultGacha').onclick=()=>openCollection(currentUnit)}
+  if(results.length===questions.length){let s=read();const reward=topic<0&&!globalRun?2:1;s.coins+=reward;save(s);$('challengeReward').innerHTML='<strong>ガチャコインを'+reward+'枚もらったよ！</strong><button class="primary" id="resultGacha">スタンプガチャへ</button>';$('resultGacha').onclick=()=>openCollection(currentUnit)}
   $('challengeReward').classList.add('show');show('results')
  };
  $('retryBtn').onclick=()=>globalRun?launchGlobal():launch();
  // Display a single, clear list of areas and their units.
  window.drawMap=function(){
   const s=read(),total=Object.values(s.owned).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0);
-  $('stampCount').textContent='スタンプ '+Object.entries(s.owned).reduce((n,[u,ids])=>n+(catalog[u]?ids.filter(id=>catalog[u].some(x=>x.id===id)).length:0),0)+' / 1000';$('homeCollectionLabel').textContent='スタンプ帳をひらく →';
+  $('stampCount').textContent='スタンプ '+Object.entries(s.owned).reduce((n,[u,ids])=>n+(catalog[u]?ids.filter(id=>catalog[u].some(x=>x.id===id)).length:0),0)+' / '+catalog.reduce((n,c)=>n+c.length,0);$('homeCollectionLabel').textContent='スタンプ帳をひらく →';
   $('regions').innerHTML='';$('regions').hidden=true;
   $('areaHeading').textContent='単元をえらぼう';$('showAllUnits').hidden=true;
   $('units').classList.add('atlas-unit-list');

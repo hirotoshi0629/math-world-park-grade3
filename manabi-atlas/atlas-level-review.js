@@ -242,6 +242,13 @@
    return l===0?num('1ふくろに'+p+'こずつ、'+q+'ふくろあります。全部で何こですか。',p*q,'1ふくろ分にふくろの数をかけます。','1つ分×いくつ分です。','こ'):l===1?num('1箱に'+(p+q)+'こずつ入れます。'+r+'箱から1箱減ると、残りは何こですか。',(p+q)*(r-1),'箱の数を1つ減らします。','残った箱の数を求めよう。','こ'):num('1箱に'+(p+q)+'こずつ入った箱が'+r+'箱あります。全部から'+p+'こ配ると何こ残りますか。',(p+q)*r-p,'全部を求めてから配った数をひきます。','かけ算を先にしよう。','こ');
   }
   case 13:{
+   if(t===5){
+    let v=10*a+b,w=2+c;
+    return l===0?num(v+'×'+w+' を暗算しましょう。',v*w,'十と一に分けてかけます。','十のまとまりと一に分けよう。'):
+     l===1?num(v+'×'+w+' を暗算しましょう。',v*w,'位ごとの積を合わせます。',v+'を'+(10*a)+'と'+b+'に分け、それぞれに'+w+'をかけよう。'):
+     num('ある子は '+v+'×'+w+'＝'+(v*w+10)+' としました。正しい答えを暗算で求めましょう。',v*w,'十と一に分けて計算すると'+v*w+'です。','まず'+(10*a)+'×'+w+'、次に'+b+'×'+w+'を求めて足そう。');
+   }
+
    let p=l===0?10*a:l===1?10*a+b:100*a+10*b+c,q=l===0?b:l===1?c:2+b%7;
    let op=t===4?100*a+10*b:p;if(t===4)p=op;
    if(t===5){p=10*a;q=b}
@@ -251,9 +258,13 @@
   }
   case 15:{
    let d=5+a%4,n=1+b%(d-2),m=1+c%(d-n-1);if(m===n)m=n>1?n-1:n+1;
-   if(t===0)return l===0?num('1Lを'+d+'等分した1こ分は何Lですか。',fa(1,d),'1Lを同じ大きさに分けた1つ分です。','分母は等分した数です。','L'):l===1?num('1Lを'+d+'等分した'+n+'こ分は何Lですか。',fa(n,d),f(1,d)+'Lが'+n+'こ分です。','1こ分の分数を考えよう。','L'):num('1Lの水から'+f(n,d)+'Lと'+f(m,d)+'L使いました。残りは何Lですか。',fa(d-n-m,d),'1Lから使った2つの量をひきます。','1Lを'+f(d,d)+'Lと考えよう。','L');
+   if(t===0){
+    if(l===0)return num('1Lを'+d+'等分した1こ分は何Lですか。',fa(1,d),'1Lを同じ大きさに分けた1つ分です。','分母は1Lを分けた数です。','L',D('fractionVessel',{den:d,parts:1}));
+    if(l===1)return num('1Lを'+d+'等分した'+n+'こ分は何Lですか。',fa(n,d),f(1,d)+'Lが'+n+'こ分です。','1つ分は分母が'+d+'の分数です。','L',D('fractionVessel',{den:d,parts:n}));
+    return choose('1Lを'+d+'等分した1こ分を、'+n+'こ集めました。このかさを表す分数はどれですか。',f(n,d),[f(d,n),f(n+1,d),f(1,d)],'同じ大きさの1つ分が'+n+'こ分です。','1Lを何等分したかを下の数に、何こ分かを上の数に書こう。',D('fractionVessel',{den:d,parts:n}));
+   }
    if(t===1)return l===0?num(f(n,d)+'の分母はいくつですか。',d,'下の数が分母です。','分数の下の数を見よう。'):l===1?num(f(n,d)+'Lは'+f(1,d)+'Lが何こ分ですか。',n,'分子がこ数を表します。','上の数を見よう。'):num(f(n,d)+'Lと'+f(m,d)+'Lを合わせた量は、'+f(1,d)+'Lが何こ分ですか。',n+m,'分子の数を合わせます。','同じ大きさの1つ分が何こか数えよう。','こ');
-   if(t===2)return l===0?num(f(d,d)+'Lは何Lですか。',1,'同じ大きさを全部集めると1Lです。','分母と分子が同じです。','L'):l===1?num(f(d+1,d)+'Lは1Lと何Lを合わせた量ですか。',fa(1,d),'1Lと'+f(1,d)+'Lです。','1L分を先にまとめよう。','L'):num(f(d+n,d)+'Lから'+f(n,d)+'Lをひくと何Lですか。',1,'分子をひくと'+f(d,d)+'Lです。','同じ分母のまま分子をひこう。','L');
+   if(t===2)return l===0?num(f(d,d)+'Lは何Lですか。',1,'同じ大きさを全部集めると1Lです。','分母と分子が同じです。','L'):l===1?num(f(d+1,d)+'Lは1Lと何Lを合わせた量ですか。',fa(1,d),'1Lと'+f(1,d)+'Lです。','1L分を先にまとめよう。','L'):choose(f(d+n,d)+'Lは何Lと何Lを合わせたかさですか。','1Lと'+f(n,d)+'L',['1Lと'+f(1,d)+'L',f(n,d)+'Lと'+f(n,d)+'L','1Lと'+f(1,d+1)+'L'],f(d,d)+'Lが1Lです。','分子を'+d+'と残りに分けて考えよう。');
    if(t===3){
     // Read the point directly from equal intervals. No movement arrows or narrated steps.
     let den=d, end=l===0?den:2*den, mark=l===0?n:l===1?den+n:den-n;
@@ -399,7 +410,7 @@
   root.parkCurriculum[u].forEach(([skill],t)=>{
    for(let level=0;level<3;level++)for(let s=0;s<256;s++){
     let q=task(u,t,level,s);if(!q)continue;
-    let key=level+'|'+q.prompt+'|'+JSON.stringify(q.diagram||null);
+    let key=(u===13&&t===5?'mental|':'')+level+'|'+q.prompt+'|'+JSON.stringify(q.diagram||null);
     if(seen.has(key))continue;seen.add(key);
     let choices,answer=q.answer;
     if(q.options){
@@ -422,7 +433,7 @@
     for(const q of legacy){
      if(count>=15)break;
      if(q.level!==l||!q.tags?.includes(t+':'+l)||!q.prompt||!q.answer||q.prompt.includes('undefined'))continue;
-     if(u===4&&t===0||u===0&&t===0||u===15&&(t===3||t===4))continue;
+     if(u===4&&t===0||u===0&&t===0||u===15)continue;
      let key=l+'|'+q.prompt+'|'+JSON.stringify(q.diagram||null);
      if(seen.has(key))continue;
      seen.add(key);

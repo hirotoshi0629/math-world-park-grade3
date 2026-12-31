@@ -22,7 +22,7 @@
 .level-panel{margin-top:22px;padding:18px;background:#f0f8fe;border-radius:20px}.level-panel h2{font-size:20px;margin:0 0 12px}.level-buttons{display:flex;gap:8px;flex-wrap:wrap}.level-buttons button{border:2px solid #d4e4ef}.level-panel .primary,.level-panel #unitGacha{margin:6px 8px 6px 0}
 .collect-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0}.collect-card{border:1px solid #d2e3f0;border-radius:16px;padding:10px 4px;background:linear-gradient(145deg,#fff,#edf6fc);display:grid;justify-items:center;gap:4px;text-align:center}.collect-card small{color:#5a7897}.collect-card.locked .collect-art{filter:grayscale(1);opacity:.34}
 .collect-art{display:inline-grid;width:64px;height:64px;place-items:center;border-radius:13px;background:linear-gradient(145deg,#f9fbff,#dbe9f5);border:2px solid #a4b9cc;flex:none;overflow:hidden}
-.collect-art i{display:block;width:60px;height:60px;background-image:var(--sheet);background-size:300% 300%;background-position:var(--x) var(--y);background-repeat:no-repeat}
+.collect-art i{display:block;width:60px;height:60px;background-image:var(--sheet);background-size:var(--size,300%) var(--size,300%);background-position:var(--x) var(--y);background-repeat:no-repeat}
 
 #drawResult{display:flex;gap:12px;align-items:center;margin:12px 0}#collectionUnit{width:100%;padding:12px;border:2px solid #c8dfef;border-radius:12px;background:white;font:inherit;color:var(--ink)}
 @media(max-width:600px){.collect-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#skillList{grid-template-columns:1fr}}
@@ -92,7 +92,7 @@ body,button,input,select,textarea,svg text,.mass-unit,.frac,.fraction-entry{font
 
 <section class="screen" id="collectionScreen"><div class="panel">
 <div class="row between"><h1 class="section-title">スタンプ図鑑</h1><button class="quiet" id="collectionBack">マップへ</button></div>
-<p class="section-sub">セットを終えるとコインが1枚もらえるよ。好きな単元のガチャを回そう。</p>
+<p class="section-sub">単元のまとめを終えるとコインが2枚、そのほかの練習を終えると1枚もらえるよ。好きな単元のガチャを回そう。</p>
 <label for="collectionUnit">単元をえらぶ</label><select id="collectionUnit"></select>
 <div class="record-summary">コイン <strong id="collectionCoins">0</strong>　・　集めた数 <strong id="collectionProgress">0 / 100</strong></div>
 <button class="primary" id="drawStamp">ガチャを1回まわす</button><div id="drawResult" role="status" aria-live="polite"></div>
@@ -192,9 +192,11 @@ canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);
 <script src="park-bank-v2.js"></script>
 <script src="atlas-decimal-review.js"></script>
 <script src="atlas-ratio-studies.js"></script>
-<script src="atlas-level-review.js?v=fraction-equal-4"></script>
-<script src="park-upgrade.js?v=fraction-equal-4"></script>
+<script src="atlas-level-review.js?v=topic-fix-6"></script>
+<script src="atlas-reasoning-extra.js?v=reasoning-1"></script>
+<script src="atlas-reasoning.js?v=reasoning-2"></script>
+<script src="park-upgrade.js?v=reasoning-2"></script>
 <script src="atlas-large-numbers-final.js?v=large-line-2"></script>
-<script src="atlas-number-line-display.js?v=fraction-compare-3"></script>
+<script src="atlas-number-line-display.js?v=fraction-topic-5"></script>
 </body>
 </html>

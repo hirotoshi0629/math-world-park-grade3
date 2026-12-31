@@ -5,6 +5,15 @@
  const text=(x,y,s,size=16)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+size+'" fill="#284b6a">'+esc(s)+'</text>';
  const line=(x,y,X,Y,color='#456d8b',w=2)=>'<path d="M'+x+' '+y+'L'+X+' '+Y+'" stroke="'+color+'" stroke-width="'+w+'" fill="none"/>';
  root.atlasDiagram=function(d){
+  if(d?.type==='fractionVessel'){
+   const {den,parts}=d,top=20,bottom=145,x=142,w=116,h=bottom-top;
+   let s='<path d="M'+x+' '+top+'V'+bottom+'H'+(x+w)+'V'+top+'" fill="#f8fcff" stroke="#456d8b" stroke-width="2"/>';
+   s+='<rect x="'+(x+1)+'" y="'+(bottom-h*parts/den)+'" width="'+(w-2)+'" height="'+(h*parts/den)+'" fill="#86cbea"/>';
+   s+='<path d="M'+x+' '+top+'V'+bottom+'H'+(x+w)+'V'+top+'" fill="none" stroke="#456d8b" stroke-width="2"/>';
+   for(let i=1;i<=den;i++){let y=bottom-h*i/den;s+=line(x,y,x+(i===den?24:12),y)}
+   s+=text(x+w+24,top+5,'1L',16);
+   return '<svg viewBox="0 0 400 165" role="img" aria-label="1Lの入れ物を等分した目盛りと水のかさ" xmlns="http://www.w3.org/2000/svg">'+s+'</svg>';
+  }
   if(d?.type==='bigline'){
    const x=i=>35+330*i/d.count, y=66;
    let s=line(35,y,365,y);
