@@ -133,7 +133,13 @@
  function launch(){
   mode='park4';globalRun=false;const bank=parkBank.generateUnit(currentUnit);
   if(topic===null)return;
-  if(topic>=0)questions=pick(bank.filter(q=>tag(q,topic,level)),10);
+  if(currentUnit===15&&topic===4){
+   const pool=bank.filter(q=>tag(q,topic,level));
+   const equal=pool.filter(q=>q.choices?.find(c=>c[0]===q.answer)?.[1]==='＝');
+   const chosen=pick(equal,Math.min(2,equal.length)),ids=new Set(chosen.map(q=>q.id));
+   questions=shuffle([...chosen,...pick(pool.filter(q=>!ids.has(q.id)&&!equal.includes(q)),10-chosen.length)]);
+  }
+  else if(topic>=0)questions=pick(bank.filter(q=>tag(q,topic,level)),10);
   else{
    const selected=[],used=new Set(),n=topics[currentUnit].length;
    for(let t=0;t<n;t++){let q=pick(bank.filter(q=>tag(q,t,level)&&!used.has(q.id)),1)[0];if(q){selected.push(q);used.add(q.id)}}

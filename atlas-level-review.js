@@ -264,9 +264,13 @@
    }
    if(t===4){
     // Compare fractions of the same denominator, or a fraction and 1.
-    let left,right;
-    if(l===0){left=f(n,d);right=s%5===0?f(n,d):f(m,d);}
-    else if(l===1){left=s%2?f(n,d):'1';right=s%5===0?left:(s%2?'1':f(n,d));}
+    // Include equality at every level, including a whole written as a fraction.
+    let left,right,pattern=s%6;
+    if(pattern===0){left='1';right=f(d,d);}
+    else if(pattern===1){left=f(d,d);right='1';}
+    else if(pattern===2){left=f(n,d);right=f(n,d);}
+    else if(l===0){left=f(n,d);right=f(m,d);}
+    else if(l===1){left=s%2?f(n,d):'1';right=s%2?'1':f(n,d);}
     else {left=f(d+n,d);right=s%2?'1':f(d+m,d);}
     const value=x=>x==='1'?1:Number(x.match(/F(\d+):(\d+)/)[1])/Number(x.match(/F(\d+):(\d+)/)[2]);
     let a=value(left),b=value(right),sign=a<b?'＜':a>b?'＞':'＝';
