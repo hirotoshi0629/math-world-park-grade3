@@ -7,22 +7,31 @@
   const old=JSON.parse(localStorage.getItem('park-collection-v2')||'{}');s={coins:Math.max(0,+old.coins||0),owned:{},draws:0};localStorage.setItem('park-collection-v3',JSON.stringify(s));return s
  }catch{return {coins:0,owned:{},draws:0}}};
  const save=s=>{try{localStorage.setItem('park-collection-v3',JSON.stringify(s))}catch{}};
- const catalog=window.parkStampCatalog.catalog;
+ // Keep original IDs so existing collections remain intact. Select 50 distinct
+ // illustrations per unit, retaining all legendary designs and a spread of rarities.
+ const catalog=window.parkStampCatalog.catalog.map(items=>{
+  const selected=[];
+  for(let rarity=0;rarity<3;rarity++){
+   const pool=items.filter(x=>x.rarity===rarity),count=Math.min(pool.length,[25,15,10][rarity]);
+   for(let i=0;i<count;i++)selected.push(pool[Math.floor(i*pool.length/count)]);
+  }
+  return selected;
+ });
  let page=0,filter=0,topic=null,level=1,collectionUnit=0,globalRun=false;
  // Keep each rarity together in the catalogue, independent of image position.
  const sorted=u=>[...catalog[u]].sort((a,b)=>a.rarity-b.rarity||a.id-b.id);
  function art(u,id){let x=id%10,y=Math.floor(id/10);return '<span class="collect-art" style="--sheet:url(assets/stamps-v5/u'+(u+1)+'.webp);--x:'+(-x*60)+'px;--y:'+(-y*60)+'px" aria-hidden="true"><i></i></span>'}
  function mystery(){return '<span class="collect-art mystery" aria-hidden="true">?</span>'}
  function collection(){
-  const s=read(),u=collectionUnit,owned=s.owned[u]||[],items=sorted(u).filter(x=>filter===0||x.rarity===filter-1);
+  const s=read(),u=collectionUnit,owned=(s.owned[u]||[]).filter(id=>catalog[u].some(x=>x.id===id)),items=sorted(u).filter(x=>filter===0||x.rarity===filter-1);
   const pages=Math.ceil(items.length/20);page=Math.max(0,Math.min(page,pages-1));
-  $('collectionCoins').textContent=s.coins;$('collectionProgress').textContent=owned.length+' / 100';
+  $('collectionCoins').textContent=s.coins;$('collectionProgress').textContent=owned.length+' / 50';
   $('collectionGrid').innerHTML=items.slice(page*20,page*20+20).map(item=>{
    let has=owned.includes(item.id);return '<div class="collect-card '+(has?'owned':'locked')+'">'+(has?art(u,item.id):mystery())+'<strong>'+(has?esc(item.name):'未発見')+'</strong><small>'+rarity[item.rarity]+'</small></div>'
   }).join('');
   $('stampPage').textContent=(page+1)+' / '+pages;$('stampPrev').disabled=page===0;$('stampNext').disabled=page>=pages-1;
-  $('drawStamp').disabled=+s.coins<1||owned.length>=100;
-  $('drawStamp').textContent=owned.length>=100?'この図鑑は収集済み':'ガチャを1回まわす';
+  $('drawStamp').disabled=+s.coins<1||owned.length>=catalog[u].length;
+  $('drawStamp').textContent=owned.length>=catalog[u].length?'この図鑑は収集済み':'ガチャを1回まわす';
   document.querySelectorAll('[data-rarity]').forEach(b=>b.classList.toggle('chosen',+b.dataset.rarity===filter));
  }
  function openCollection(u=0){collectionUnit=u;page=0;filter=0;$('collectionUnit').value=String(u);$('drawResult').innerHTML='';collection();show('collectionScreen')}
@@ -106,7 +115,7 @@
  // Display a single, clear list of areas and their units.
  window.drawMap=function(){
   const s=read(),total=Object.values(s.owned).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0);
-  $('stampCount').textContent='スタンプ '+total+' / 2000';$('homeCollectionLabel').textContent='スタンプ帳をひらく →';
+  $('stampCount').textContent='スタンプ '+Object.entries(s.owned).reduce((n,[u,ids])=>n+(catalog[u]?ids.filter(id=>catalog[u].some(x=>x.id===id)).length:0),0)+' / 1000';$('homeCollectionLabel').textContent='スタンプ帳をひらく →';
   $('regions').innerHTML='';$('regions').hidden=true;
   $('areaHeading').textContent='単元をえらぼう';$('showAllUnits').hidden=true;
   $('units').classList.add('atlas-unit-list');
