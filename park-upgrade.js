@@ -20,10 +20,14 @@
  let page=0,filter=0,topic=null,level=1,collectionUnit=0,globalRun=false;
  // Keep each rarity together in the catalogue, independent of image position.
  const sorted=u=>[...catalog[u]].sort((a,b)=>a.rarity-b.rarity||a.id-b.id);
- function art(u,id){
+ function stampImage(u,id){
   const index=[...catalog[u]].sort((a,b)=>a.id-b.id).findIndex(x=>x.id===id);
-  const half=Math.floor(index/25),cell=index%25,x=cell%5,y=Math.floor(cell/5);
-  return '<span class="collect-art" style="--sheet:url(assets/stamps-redrawn/u'+(u+1)+'h'+half+'.webp);--x:'+(x*25)+'%;--y:'+(y*25)+'%" aria-hidden="true"><i></i></span>'
+  const group=Math.floor(index/9),cell=index%9,x=cell%3,y=Math.floor(cell/3);
+  return {url:'assets/stamps-hd/u'+(u+1)+'g'+group+'.webp?v=hd-1',x:x*50,y:y*50};
+ }
+ function art(u,id){
+  const a=stampImage(u,id);
+  return '<span class="collect-art" aria-hidden="true"><i style="--sheet:url('+a.url+');--x:'+a.x+'%;--y:'+a.y+'%"></i></span>';
  }
  function mystery(){return '<span class="collect-art mystery" aria-hidden="true">?</span>'}
  function collection(){
@@ -51,12 +55,10 @@
  function showStamp(id,trigger){
   const item=catalog[collectionUnit].find(x=>x.id===id);
   if(!item||!(read().owned[collectionUnit]||[]).includes(id))return;
-  const ordered=[...catalog[collectionUnit]].sort((a,b)=>a.id-b.id);
-  const index=ordered.findIndex(x=>x.id===id);
-  const half=Math.floor(index/25),cell=index%25;
-  const x=cell%5,y=Math.floor(cell/5),artwork=detail.querySelector('.stamp-detail-art');
-  artwork.style.backgroundImage='url('+new URL('u'+(collectionUnit+1)+'h'+half+'.webp',detailAssets).href+')';
-  artwork.style.backgroundPosition=(x*25)+'% '+(y*25)+'%';
+  const a=stampImage(collectionUnit,id),artwork=detail.querySelector('.stamp-detail-art');
+  artwork.style.backgroundImage='url('+new URL(a.url,document.baseURI).href+')';
+  artwork.style.backgroundSize='300% 300%';
+  artwork.style.backgroundPosition=a.x+'% '+a.y+'%';
   artwork.setAttribute('aria-label',item.name);
   detail.querySelector('h2').textContent=item.name;
   detail.querySelector('p').textContent=categories[collectionUnit]+' ・ '+rarity[item.rarity];
