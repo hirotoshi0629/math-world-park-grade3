@@ -21,7 +21,7 @@
   return svg(205,s);
  }
  function circles(r){let R=64, a=P(168,105),b=P(232,105),v=P(200,105-Math.sqrt(R*R-32*32));return svg(205,circle(a,R)+circle(b,R)+poly([a,b,v])+dot(a)+dot(b)+txt([a[0]-12,a[1]+18],'ア')+txt([b[0]+12,b[1]+18],'イ')+txt([v[0],v[1]-9],'ウ')+txt([200,190],'2つの円の半径は '+r+'cm'))}
- function compass(base,side){let scale=Math.min(22,210/(2*side+base),72/side,120/Math.sqrt(side*side-base*base/4)),a=P(200-base*scale/2,155),b=P(200+base*scale/2,155),v=P(200,155-Math.sqrt(side*side-base*base/4)*scale);return svg(190,line(a,b)+circle(a,side*scale)+circle(b,side*scale)+dot(a)+dot(b)+dot(v)+txt([a[0]-12,174],'イ')+txt([b[0]+12,174],'ウ')+txt([v[0],v[1]-8],'ア'))}
+ function compass(base,side){let scale=Math.min(22,210/(2*side+base),72/side,120/Math.sqrt(side*side-base*base/4)),a=P(200-base*scale/2,155),b=P(200+base*scale/2,155),v=P(200,155-Math.sqrt(side*side-base*base/4)*scale);return svg(240,line(a,b)+circle(a,side*scale)+circle(b,side*scale)+dot(a)+dot(b)+dot(v)+txt([a[0]-12,174],'イ')+txt([b[0]+12,174],'ウ')+txt([v[0],v[1]-8],'ア'))}
  function angles(a,b,len1,len2){let ray=(x,y,deg,len)=>[x+len*Math.cos(deg*Math.PI/180),y-len*Math.sin(deg*Math.PI/180)];let s='';[a,b].forEach((v,i)=>{let x=35+i*190,y=130,len=i?len2:len1,p=P(x,y);s+=line(p,P(x+len,y))+line(p,ray(x,y,v,len))+txt([x+8,y+21],i?'い':'あ')});return svg(165,s)}
  function tiles(n){let s='',w=48,h=w*Math.sqrt(3)/2;for(let row=0;row<n;row++)for(let j=0;j<=row;j++){let x=200-row*w/2+j*w,y=12+row*h;s+=poly([[x,y],[x-w/2,y+h],[x+w/2,y+h]],'#f8d67d');if(j<row)s+=poly([[x,y],[x+w,y],[x+w/2,y+h]],'#89c7df')}return svg(24+n*h,s)}
  function make(t,l,i,f,opts={}){
