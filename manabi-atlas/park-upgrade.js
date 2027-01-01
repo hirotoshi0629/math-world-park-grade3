@@ -133,7 +133,7 @@
   <p class="gacha-status" role="status" aria-live="polite">ガラガラ…</p>
   <canvas class="gacha-scene" role="img" aria-label="本の形の台座にのった立体ガチャ。カプセルが球の中で動きます。"></canvas>
   <div class="gacha-result" hidden></div>
-  <div class="gacha-actions"><button type="button" class="quiet gacha-skip">演出をとばす</button><button type="button" class="primary gacha-close" hidden>スタンプ帳にもどる</button></div>
+  <div class="gacha-actions"><button type="button" class="quiet gacha-skip">演出をとばす</button><button type="button" class="primary gacha-close" hidden>スタンプ図鑑にもどる</button></div>
  </div>`;
  const scene=window.atlasGachaScene.mount(gachaStage.querySelector('.gacha-scene'));
  const sparks=document.createElement('div');sparks.className='gacha-sparks';sparks.setAttribute('aria-hidden','true');
@@ -209,7 +209,7 @@
  $('drawStamp').onclick=drawStamp;$('collectionBack').onclick=()=>{drawMap();show('map')};
  $('homeCollection').onclick=()=>openCollection();$('openCollection').onclick=()=>openCollection();
  const oldOpen=window.openUnit;
- document.querySelector('#unit .mode-grid').outerHTML='<div class="level-panel"><h2>むずかしさをえらぼう</h2><div class="level-buttons">'+['やさしい','ふつう','むずかしい'].map((x,i)=>'<button class="quiet" data-level="'+i+'">'+x+'</button>').join('')+'</div><p id="levelProgress" role="status"></p><p>えらんだ内容　<strong id="topicChosen">まだえらんでいません</strong></p><button class="primary" id="topicStart" disabled>問題にチャレンジ</button><button class="quiet" id="unitGacha">この単元のスタンプ帳</button></div>';
+ document.querySelector('#unit .mode-grid').outerHTML='<div class="level-panel"><h2>むずかしさをえらぼう</h2><div class="level-buttons">'+['やさしい','ふつう','むずかしい'].map((x,i)=>'<button class="quiet" data-level="'+i+'">'+x+'</button>').join('')+'</div><p id="levelProgress" role="status"></p><p>えらんだ内容　<strong id="topicChosen">まだえらんでいません</strong></p><button class="primary" id="topicStart" disabled>問題にチャレンジ</button><button class="quiet" id="unitGacha">この単元のスタンプ図鑑</button></div>';
  function chooseTopic(i){topic=i;document.querySelectorAll('[data-topic]').forEach(b=>b.classList.toggle('chosen',+b.dataset.topic===i));$('topicChosen').textContent=i<0?'単元のまとめ（20問）':topics[currentUnit][i][0];$('topicStart').disabled=false;level=0;updateLevelButtons()}
  window.openUnit=function(u){
   currentUnit=u;topic=null;level=0;$('unitSymbol').innerHTML=icon(units[u][1]);$('unitRegion').textContent='';$('unitTitle').textContent=(u+1)+'. '+units[u][0];$('unitDesc').textContent='学びたい内容とむずかしさをえらぼう。';
