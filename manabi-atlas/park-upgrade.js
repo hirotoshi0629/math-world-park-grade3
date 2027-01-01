@@ -250,7 +250,7 @@
   if(topic===null)return;
   // Retire the old test-style reasoning bank and its derived variants.
   const bank=parkBank.generateUnit(currentUnit).filter(q=>!q.reasoning&&!/教研|学力検査|CBT|CRT/i.test(q.prompt));
-  const applications=[...atlasApplicationPractice.generate(currentUnit),...atlasTopicApplications.generate(currentUnit),...atlasTopicApplicationExtra.generate(currentUnit),...atlasLessonApplications.generate(currentUnit)].map(q=>{
+  const applications=(currentUnit===16?window.atlasTriangleApplications.generate(16):[...atlasApplicationPractice.generate(currentUnit),...atlasTopicApplications.generate(currentUnit),...atlasTopicApplicationExtra.generate(currentUnit),...atlasLessonApplications.generate(currentUnit)]).map(q=>{
    if(!q.choices)return q;
    // Move the correct answer with its label, so it is not always A.
    const shift=Math.floor(Math.random()*q.choices.length);
@@ -313,7 +313,8 @@
  const oldRender=renderQuestion;
  window.renderQuestion=function(){
   const q=questions[qIndex];if(!q)return;if(globalRun)currentUnit=q.bankUnit;oldRender();
-  if(q.diagram){$('qVisual').hidden=false;$('qVisual').innerHTML=window.atlasDiagram(q.diagram)}
+  if(q.id.startsWith('triangle-book-')&&q.visual){$('qVisual').hidden=false;$('qVisual').innerHTML=q.visual}
+  else if(q.diagram){$('qVisual').hidden=false;$('qVisual').innerHTML=window.atlasDiagram(q.diagram)}
   $('quizUnit').textContent=units[currentUnit][0]+' ・ '+(topic<0?'単元のまとめ':q.skill)+' ・ '+['やさしい','ふつう','むずかしい'][level];
   $('qType').textContent=topic<0?'単元のまとめ': ['基本','標準','活用'][level];
   $('questionCount').textContent=(qIndex+1)+' / '+questions.length;$('progressBar').style.width=(qIndex+1)/questions.length*100+'%';
