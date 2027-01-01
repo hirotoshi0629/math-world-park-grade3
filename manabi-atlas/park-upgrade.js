@@ -292,6 +292,15 @@
    }
   }
   const count=topic<0?20:10;
+  // Include main lesson tasks, blanks and vocabulary in triangle practice.
+  // Use the same topic and level constraints as the rest of the session.
+  if(currentUnit===16){
+   for(const format of ['□ 学習','穴埋め','算数用語']){
+    if(selected.some(q=>q.format===format))continue;
+    const candidates=bank.filter(q=>q.format===format&&!used.has(q.id)&&(topic<0||tag(q,topic,baseLevel))&&q.tags.some(t=>t.endsWith(':'+baseLevel)));
+    take(pick(candidates,1)[0]);
+   }
+  }
   for(const q of pick(ordinary.filter(q=>!used.has(q.id)),count-selected.length))take(q);
   if(selected.length<count)for(const q of pick(bank.filter(q=>!used.has(q.id)&&q.tags.some(t=>topic<0||t.startsWith(topic+':'))),count-selected.length))take(q);
   questions=shuffle(selected);
