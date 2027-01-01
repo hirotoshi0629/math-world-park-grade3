@@ -323,6 +323,7 @@
  window.nextQuestion=function(){if(qIndex+1<questions.length){qIndex++;renderQuestion()}else showResults()};
  $('nextBtn').onclick=()=>nextQuestion();
  window.showResults=function(){
+  $('resultUnit').hidden=globalRun;
   const score=results.filter(r=>r.correct).length;const newlyUnlocked=!globalRun&&results.length===questions.length&&saveLevelResult(currentUnit,topic,level,score,questions.length);$('scoreText').textContent=score+'/'+questions.length;
   $('correctTypes').textContent=new Set(results.filter(r=>r.correct).map(r=>r.skill)).size;
   $('typeBreakdown').innerHTML='';$('resultDetails').innerHTML=[...new Set(results.map(r=>r.skill))].map(k=>{let r=results.filter(x=>x.skill===k);return '<div class="status-item"><span>'+esc(k)+'</span><span>'+r.filter(x=>x.correct).length+'/'+r.length+'問正解</span></div>'}).join('');
@@ -341,6 +342,7 @@
   $('challengeReward').classList.add('show');show('results')
  };
  $('retryBtn').onclick=()=>globalRun?launchGlobal():launch();
+ $('resultUnit').onclick=()=>openUnit(currentUnit);
  // Display a single, clear list of areas and their units.
  window.drawMap=function(){
   const s=read(),total=Object.values(s.owned).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0);
