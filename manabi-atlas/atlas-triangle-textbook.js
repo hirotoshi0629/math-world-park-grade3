@@ -116,8 +116,49 @@
   if(options){let shift=i%4,ordered=options.slice(shift).concat(options.slice(0,shift));q.choices=ordered.map((x,j)=>['ABCD'[j],x]);q.answer=q.choices.find(c=>c[1]===answer)[0]}
   return q;
  }
+
+ // Additional tasks use measurements, construction steps and diagrams, so
+ // vocabulary recognition need only appear once in a session.
+ function supplement(t,l,i){
+  const n=3+i%8, b=n+1, a=n+2, turn=Math.floor(i/8)%4;
+  let p,answer,visual='',explain,hint,unit='';
+  const numeric=(q,v,why,fig='',u='')=>{p=q;answer=String(v);explain=why;visual=fig;unit=u;hint='図や条件を一つずつ確かめよう。'};
+  if(t===0){
+   const type=Math.floor(i/8)%3, sides=type===0?[a,a,b]:type===1?[n,n,n]:[n,n+1,n+2];
+   if(i%4===0)numeric('図の三角形で、同じ長さの辺は何本ありますか。',type===0?2:type===1?3:0,'3つの辺の長さをくらべます。',tri(sides,false,turn),'本');
+   else if(i%4===1)numeric('同じ長さの辺が2本あり、1本は'+a+'cmです。もう1本は何cmですか。',a,'同じ長さなので'+a+'cmです。','','cm');
+   else if(i%4===2)numeric('正三角形の1辺は'+n+'cmです。3辺の長さを合わせると何cmですか。',3*n,'同じ長さの辺を3本足します。','','cm');
+   else numeric('二等辺三角形の同じ長さの2辺は'+a+'cmずつ、底辺は'+b+'cmです。まわりは何cmですか。',2*a+b,'3つの辺を足します。','','cm');
+  }else if(t===1){
+   if(i%4===0)numeric('底辺が'+b+'cm、同じ長さの2辺が'+a+'cmの二等辺三角形をかきます。コンパスは何cm開きますか。',a,'同じ長さにする辺をとります。','','cm');
+   else if(i%4===1)numeric('1辺が'+n+'cmの正三角形をかきます。底辺をかいたあと、コンパスは何cm開きますか。',n,'底辺と同じ長さをとります。','','cm');
+   else if(i%4===2)numeric('底辺が'+b+'cm、ほかの2辺が'+a+'cmの三角形をかきました。底辺以外の2辺を合わせると何cmですか。',2*a,'同じ長さの辺が2本あります。',compass(b,a),'cm');
+   else numeric('1辺が'+n+'cmの正三角形を2つかきます。辺の長さを全部合わせると何cmですか。',6*n,'3辺が2組あります。','','cm');
+  }else if(t===2){
+   if(i%4===0)numeric('図の2つの円の半径は'+n+'cmです。アからイまで何cmですか。',n,'中心どうしの長さも半径です。',circles(n),'cm');
+   else if(i%4===1)numeric('図の2つの円の半径は'+n+'cmです。イからウまで何cmですか。',n,'イからウまでは半径です。',circles(n),'cm');
+   else if(i%4===2)numeric('図の2つの円の半径は'+n+'cmです。三角形のまわりは何cmですか。',3*n,'3辺とも半径と同じです。',circles(n),'cm');
+   else numeric('半径'+n+'cmの円で、中心からまわりまでの線を2本かきます。2本の長さを合わせると何cmですか。',2*n,'半径が2本分です。','','cm');
+  }else if(t===3){
+   if(i%4===0)numeric('図の二等辺三角形で、あ と い の角の大きさは同じです。同じ大きさの角は何こありますか。',2,'底の2つの角が等しいです。',tri([a,a,b],true,0),'こ');
+   else if(i%4===1)numeric('正三角形の角のうち、同じ大きさの角は何こありますか。',3,'3つの角がすべて等しいです。','','こ');
+   else if(i%4===2)numeric('図の二等辺三角形で、同じ長さの辺は'+a+'cmです。その2辺を合わせると何cmですか。',2*a,'等しい辺を2本足します。',tri([a,a,b],false,turn),'cm');
+   else numeric('1辺が'+n+'cmの正三角形で、どの辺も同じ長さです。2辺を合わせると何cmですか。',2*n,'同じ長さの辺を2本足します。',tri([n,n,n],false,turn),'cm');
+  }else if(t===4){
+   // Compare actual openings even when the ray lengths differ.
+   const A=[30,45,60,90,110][i%5],B=[45,60,90,110,30][Math.floor(i/5)%5];
+   const ans=A===B?'同じ大きさ':A>B?'あのほうが大きい':'いのほうが大きい';
+   p='図の角あ と い をくらべましょう。';answer=ans;visual=angles(A,B,65+turn*12,100);explain='辺の長さではなく、開きぐあいをくらべます。';hint='ちょう点を重ねるつもりで見よう。';
+  }else{
+   const k=2+i%4, copies=2+Math.floor(i/4)%5;
+   if(i%3===0)numeric('図のもようを'+copies+'つ作ります。小さい正三角形は全部で何こいりますか。',k*k*copies,'1つのもようの小さい三角形は'+k*k+'こです。',tiles(k),'こ');
+   else if(i%3===1)numeric('図の大きな正三角形の1辺は、小さい三角形の1辺の何こ分ですか。',k,'外側の1辺を数えます。',tiles(k),'こ分');
+   else numeric('小さい正三角形の1辺は'+n+'cmです。図の大きな正三角形の1辺は何cmですか。',k*n,'小さい辺が'+k+'こ分です。',tiles(k),'cm');
+  }
+  return {id:'triangle-extra-'+t+'-'+l+'-'+i,topic:t,level:l,skill:names[t],tags:[t+':'+l],family:'triangle-extra-'+t+'-'+i%4,kind:['basic','applied','application'][l],prompt:p,answer,visual,unit,explain,hint};
+ }
  function bank(){
-  if(!cache.has(16)){let out=[];for(let t=0;t<6;t++)for(let l=0;l<3;l++)for(let i=0;i<18;i++){out.push(make(t,l,i));out.push(lesson(t,l,i))}cache.set(16,out)}
+  if(!cache.has(16)){let out=[];for(let t=0;t<6;t++)for(let l=0;l<3;l++)for(let i=0;i<18;i++){out.push(make(t,l,i));out.push(lesson(t,l,i));out.push(supplement(t,l,i))}cache.set(16,out)}
   return cache.get(16);
  }
  root.parkBank.generateUnit=u=>u===16?bank():old(u);

@@ -220,26 +220,46 @@
  document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{const l=+b.dataset.level;if(topic===null)return;level=l;updateLevelButtons()});
  $('unitGacha').onclick=()=>openCollection(currentUnit);
  const tag=(q,t,l)=>q.tags.includes(t+':'+l);
- function pick(pool,count){
+ // Compare the actual task as well as its ID. Several banks contain
+ // variants with different IDs but identical questions.
+ const cleanTask=s=>String(s||'').normalize('NFKC').replace(/\s+/g,'').replace(/[。！？?!]/g,'');
+ const taskHash=s=>{
+  let a=2166136261,b=5381;
+  for(let i=0;i<s.length;i++){a=Math.imul(a^s.charCodeAt(i),16777619);b=Math.imul(b,33)^s.charCodeAt(i)}
+  return (a>>>0).toString(36)+'-'+(b>>>0).toString(36);
+ };
+ function taskKeys(q){
+  const prompt=cleanTask(q.prompt), visual=cleanTask(q.visual||JSON.stringify(q.diagram||''));
+  const correct=q.choices?.find(c=>String(c[0])===String(q.answer))?.[1]??q.answer;
+  const answer=cleanTask(correct);
+  const naming=/何三角形|どのなかま|何といいますか|何という|何ですか|名前は|三角形といいます|を何と|用語/.test(prompt);
+  const word=/^(二等辺三角形|正三角形|二等辺|正|半径|直径|角|ちょう点|頂点|コンパス|底辺|しきつめ)$/.test(answer);
+  const keys=['id:'+q.id,'task:'+taskHash(prompt+'|'+visual)];
+  // Naming the same concept is one task even when a diagram or wording changes.
+  if(naming&&word)keys.push('name:'+answer.replace(/^二等辺$/,'二等辺三角形').replace(/^正$/,'正三角形'));
+  return keys;
+ }
+ function pick(pool,count,blocked=new Set()){
   if(count<=0)return [];
-  let seen;try{seen=new Set(JSON.parse(localStorage.getItem('park-seen-p4')||'[]'))}catch{seen=new Set()}
+  let seen,seenTasks;try{seen=new Set(JSON.parse(localStorage.getItem('park-seen-p4')||'[]'))}catch{seen=new Set()}
+  try{seenTasks=new Set(JSON.parse(localStorage.getItem('park-seen-tasks-v1')||'[]'))}catch{seenTasks=new Set()}
+  const fresh=q=>!seen.has(q.id)&&!taskKeys(q).some(k=>seenTasks.has(k));
   const groups=new Map();
   for(const q of shuffle(pool)){
    const key=q.family||q.skill;
    if(!groups.has(key))groups.set(key,[]);
    groups.get(key).push(q);
   }
-  for(const [key,items] of groups)groups.set(key,[...items.filter(q=>!seen.has(q.id)),...items.filter(q=>seen.has(q.id))]);
-  const result=[];
-  // Cover different ways of thinking before repeating a task family.
+  const result=[],keys=new Set(blocked);
   while(result.length<count&&groups.size){
-   const keys=shuffle([...groups.keys()]).sort((a,b)=>{
-    const priority=k=>(seen.has(groups.get(k)[0].id)?0:2)+(k.startsWith('var-')?1:0);
-    return priority(b)-priority(a);
-   });
-   for(const key of keys){
+   const priority=k=>{const q=groups.get(k).find(x=>!taskKeys(x).some(v=>keys.has(v)));return q?(fresh(q)?2:0)+(k.startsWith('var-')?1:0):-1};
+   for(const key of shuffle([...groups.keys()]).sort((a,b)=>priority(b)-priority(a))){
     if(result.length>=count)break;
-    const items=groups.get(key);result.push(items.shift());
+    const items=groups.get(key);
+    let index=items.findIndex(q=>fresh(q)&&!taskKeys(q).some(v=>keys.has(v)));
+    if(index<0)index=items.findIndex(q=>!taskKeys(q).some(v=>keys.has(v)));
+    if(index<0){groups.delete(key);continue}
+    const [q]=items.splice(index,1);result.push(q);taskKeys(q).forEach(v=>keys.add(v));
     if(!items.length)groups.delete(key);
    }
   }
@@ -263,8 +283,9 @@
   // classroom applications for hard practice, with standard exercises for coverage.
   const baseLevel=level===2?1:level;
   const pool=bank.filter(q=>topic<0?q.tags.some(t=>t.endsWith(':'+baseLevel)):tag(q,topic,baseLevel));
-  const selected=[],used=new Set();
-  const take=q=>{if(q&&!used.has(q.id)){selected.push(q);used.add(q.id)}};
+  const selected=[],used=new Set(),usedTasks=new Set();
+  const pickAvailable=(pool,n)=>pick(pool,n,usedTasks);
+  const take=q=>{if(q&&!taskKeys(q).some(k=>usedTasks.has(k))){selected.push(q);used.add(q.id);taskKeys(q).forEach(k=>usedTasks.add(k))}};
   // Application tasks are original classroom tasks, with no test-style reasoning bank.
   const applicationPool=applications.filter(q=>topic<0||tag(q,topic,2));
   const required=topic<0?5:level===2?3:0;
@@ -272,9 +293,9 @@
    const families=shuffle([...new Set(applicationPool.map(q=>q.family))]);
    for(const family of families){
     if(selected.length>=required)break;
-    take(pick(applicationPool.filter(q=>q.family===family),1)[0]);
+    take(pickAvailable(applicationPool.filter(q=>q.family===family),1)[0]);
    }
-   if(selected.length<required)for(const q of pick(applicationPool.filter(q=>!used.has(q.id)),required-selected.length))take(q);
+   if(selected.length<required)for(const q of pickAvailable(applicationPool.filter(q=>!used.has(q.id)),required-selected.length))take(q);
   }
   // Hard practice uses the new application bank. Other levels keep their
   // regular exercises; summaries sample every lesson before filling the set.
@@ -282,13 +303,13 @@
   // Preserve the fraction comparison equality practice in topic sessions.
   if(currentUnit===15&&topic===4){
    const equal=ordinary.filter(q=>q.choices?.find(c=>c[0]===q.answer)?.[1]==='＝');
-   for(const q of pick(equal,Math.min(2,equal.length)))take(q);
+   for(const q of pickAvailable(equal,Math.min(2,equal.length)))take(q);
   }
   if(topic<0){
    for(let t=0;t<topics[currentUnit].length;t++){
     if(selected.some(q=>q.tags.some(x=>x.startsWith(t+':'))))continue;
     const matching=ordinary.filter(q=>tag(q,t,baseLevel)&&!used.has(q.id));
-    take(pick(matching.length?matching:bank.filter(q=>q.tags.some(x=>x.startsWith(t+':'))&&!used.has(q.id)),1)[0]);
+    take(pickAvailable(matching.length?matching:bank.filter(q=>q.tags.some(x=>x.startsWith(t+':'))&&!used.has(q.id)),1)[0]);
    }
   }
   const count=topic<0?20:10;
@@ -298,11 +319,11 @@
    for(const format of ['□ 学習','穴埋め','算数用語']){
     if(selected.some(q=>q.format===format))continue;
     const candidates=bank.filter(q=>q.format===format&&!used.has(q.id)&&(topic<0||tag(q,topic,baseLevel))&&q.tags.some(t=>t.endsWith(':'+baseLevel)));
-    take(pick(candidates,1)[0]);
+    take(pickAvailable(candidates,1)[0]);
    }
   }
-  for(const q of pick(ordinary.filter(q=>!used.has(q.id)),count-selected.length))take(q);
-  if(selected.length<count)for(const q of pick(bank.filter(q=>!used.has(q.id)&&q.tags.some(t=>topic<0||t.startsWith(topic+':'))),count-selected.length))take(q);
+  for(const q of pickAvailable(ordinary.filter(q=>!used.has(q.id)),count-selected.length))take(q);
+  if(selected.length<count)for(const q of pickAvailable(bank.filter(q=>!used.has(q.id)&&q.tags.some(t=>topic<0||t.startsWith(topic+':'))),count-selected.length))take(q);
   questions=shuffle(selected);
   qIndex=0;results=[];sessionReward=null;show('quiz');renderQuestion()
  }
@@ -327,7 +348,13 @@
   $('quizUnit').textContent=units[currentUnit][0]+' ・ '+(topic<0?'単元のまとめ':q.skill)+' ・ '+['やさしい','ふつう','むずかしい'][level];
   $('qType').textContent=topic<0?'単元のまとめ': ['基本','標準','活用'][level];
   $('questionCount').textContent=(qIndex+1)+' / '+questions.length;$('progressBar').style.width=(qIndex+1)/questions.length*100+'%';
-  try{let seen=new Set(JSON.parse(localStorage.getItem('park-seen-p4')||'[]'));seen.add(q.id);localStorage.setItem('park-seen-p4',JSON.stringify([...seen]))}catch{}
+  try{
+   const seen=new Set(JSON.parse(localStorage.getItem('park-seen-p4')||'[]'));seen.add(q.id);
+   localStorage.setItem('park-seen-p4',JSON.stringify([...seen]));
+   const tasks=new Set(JSON.parse(localStorage.getItem('park-seen-tasks-v1')||'[]'));
+   taskKeys(q).forEach(k=>tasks.add(k));
+   localStorage.setItem('park-seen-tasks-v1',JSON.stringify([...tasks].slice(-12000)));
+  }catch{}
  };
  window.nextQuestion=function(){if(qIndex+1<questions.length){qIndex++;renderQuestion()}else showResults()};
  $('nextBtn').onclick=()=>nextQuestion();
@@ -367,10 +394,14 @@
  // Mixed practice draws from distinct units and records each answer in its own unit.
  function launchGlobal(){
   mode='parkGlobal';globalRun=true;topic=-1;level=0;
-  questions=shuffle(Array.from({length:20},(_,i)=>i)).slice(0,10).map(u=>{
-   let bank=parkBank.generateUnit(u),l=0;
-   return {...pick(bank.filter(q=>q.tags.some(t=>t.endsWith(':'+l))),1)[0],bankUnit:u};
-  });
+  const chosen=[],keys=new Set();
+  for(const u of shuffle(Array.from({length:20},(_,i)=>i))){
+   if(chosen.length===10)break;
+   const bank=parkBank.generateUnit(u);
+   const q=pick(bank.filter(q=>q.tags.some(t=>t.endsWith(':0'))),1,keys)[0];
+   if(q){chosen.push({...q,bankUnit:u});taskKeys(q).forEach(k=>keys.add(k))}
+  }
+  questions=chosen;
   qIndex=0;results=[];sessionReward=null;show('quiz');renderQuestion()
  }
  window.startQuiz=function(m='regular'){
