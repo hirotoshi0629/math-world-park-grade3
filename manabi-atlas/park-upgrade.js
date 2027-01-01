@@ -343,7 +343,7 @@
  // Display a single, clear list of areas and their units.
  window.drawMap=function(){
   const s=read(),total=Object.values(s.owned).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0);
-  $('stampCount').textContent='スタンプ '+Object.entries(s.owned).reduce((n,[u,ids])=>n+(catalog[u]?ids.filter(id=>catalog[u].some(x=>x.id===id)).length:0),0)+' / '+catalog.reduce((n,c)=>n+c.length,0);$('homeCollectionLabel').textContent='スタンプ帳をひらく →';
+  $('stampCount').textContent='スタンプ '+Object.entries(s.owned).reduce((n,[u,ids])=>n+(catalog[u]?ids.filter(id=>catalog[u].some(x=>x.id===id)).length:0),0)+' / '+catalog.reduce((n,c)=>n+c.length,0);$('homeCollectionLabel').textContent='スタンプ図鑑をひらく →';
   $('regions').innerHTML='';$('regions').hidden=true;
   $('areaHeading').textContent='単元をえらぼう';$('showAllUnits').hidden=true;
   $('units').classList.add('atlas-unit-list');
