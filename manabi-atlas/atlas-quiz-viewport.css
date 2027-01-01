@@ -1,0 +1,40 @@
+/* Compact quiz layout for tablets and other short viewports. */
+body:has(#quiz.active) .shell { padding-top:8px; padding-bottom:12px; }
+body:has(#quiz.active) .topbar { margin-bottom:8px; }
+body:has(#quiz.active) .brand-mark { width:38px; height:38px; }
+body:has(#quiz.active) .sound { padding:8px 12px; }
+#quiz:not(.written-multiplication) .quiz-head { margin-bottom:8px; }
+#quiz:not(.written-multiplication) .question-card,
+#quiz:not(.written-multiplication) .answer-card { padding:clamp(12px, 1.6vw, 20px); min-width:0; }
+#quiz:not(.written-multiplication) .qtext { font-size:clamp(20px, 2.5vw, 28px); line-height:1.45; margin:10px 0; }
+#quiz:not(.written-multiplication) .visual { padding:10px; }
+#quiz:not(.written-multiplication) .answer-card h2 { font-size:19px; margin:0 0 10px; }
+#quiz:not(.written-multiplication) .choices { gap:8px; }
+#quiz:not(.written-multiplication) .choice { padding:8px 10px; min-height:44px; gap:8px; }
+#quiz:not(.written-multiplication) .memo { margin-top:10px; padding:8px; }
+#quiz:not(.written-multiplication) .canvas-wrap { height:clamp(80px, 13dvh, 150px); }
+#quiz .memo-toggle { margin-top:10px; min-height:40px; }
+#quiz .memo[hidden], #quiz .memo-toggle[hidden] { display:none!important; }
+/* The controls remain reachable while the question is being answered. */
+#quiz:not(.written-multiplication) .quiz-action-panel {
+ position:fixed; z-index:12; bottom:0; left:50%; transform:translateX(-50%);
+ width:min(1120px,100%); display:flex; justify-content:flex-end; align-items:center;
+ gap:12px; padding:8px max(14px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+ background:#fffdf7; border:1px solid #c9dced; border-radius:16px 16px 0 0;
+ box-shadow:0 -4px 16px #3f669426;
+}
+#quiz:not(.written-multiplication) .quiz-action-panel .actions { margin:0; flex:0 0 auto; }
+#quiz:not(.written-multiplication) .quiz-action-panel .feedback:not(.show) { display:none; }
+#quiz:not(.written-multiplication) .quiz-action-panel .feedback.show { flex:1; margin:0; padding:8px 12px; max-height:30dvh; overflow:auto; }
+#quiz:not(.written-multiplication) .quiz-action-panel .mark { font-size:28px; }
+#quiz:not(.written-multiplication) .quiz-action-panel .correct-answer { margin:4px 0; padding:4px 8px; }
+#quiz:not(.written-multiplication) .quiz-action-panel button { padding:10px 15px; min-height:44px; }
+body.quiz-compact-active #quiz { padding-bottom:var(--quiz-compact-dock,72px); }
+@media(min-width:821px) {
+ #quiz:not(.written-multiplication) .quiz-layout { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); align-items:start; }
+ #quiz:not(.written-multiplication) .choices { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:600px) {
+ #quiz:not(.written-multiplication) .quiz-action-panel { flex-wrap:wrap; gap:5px; }
+ #quiz:not(.written-multiplication) .quiz-action-panel .feedback.show { flex-basis:100%; max-height:24dvh; }
+}
