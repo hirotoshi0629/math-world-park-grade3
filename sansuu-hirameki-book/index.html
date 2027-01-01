@@ -83,12 +83,17 @@ body,button,input,select,textarea,svg text,.mass-unit,.frac,.fraction-entry{font
 /* Vertical handwriting space for multiplication algorithms. */
 #quiz.written-multiplication .quiz-layout{align-items:start;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}
 #quiz.written-multiplication .question-card{min-width:0}
-#quiz.written-multiplication .canvas-wrap{height:clamp(370px,58vh,620px);height:clamp(370px,58dvh,620px);background-size:32px 32px}
+#quiz.written-multiplication .qtext{font-size:clamp(18px,2.1vw,24px);line-height:1.4;margin:8px 0}
+#quiz.written-multiplication .question-card{padding:clamp(12px,1.8vw,22px)}
+#quiz.written-multiplication .canvas-wrap{height:clamp(650px,85vh,1000px);height:clamp(650px,85dvh,1000px);background-size:32px 32px}
 #quiz.written-multiplication .memo{margin-top:16px}
 #quiz.written-multiplication .memo-head{justify-content:flex-start}
+@media(min-width:821px) and (min-height:600px){
+ #quiz.written-multiplication .answer-card{position:sticky;top:12px}
+}
 @media(max-width:650px){
  #quiz.written-multiplication .quiz-layout{grid-template-columns:minmax(0,1fr)}
- #quiz.written-multiplication .canvas-wrap{height:clamp(360px,58vh,520px);height:clamp(360px,58dvh,520px)}
+ #quiz.written-multiplication .canvas-wrap{height:clamp(580px,85vh,850px);height:clamp(580px,85dvh,850px)}
 }
 </style>
 </head>
