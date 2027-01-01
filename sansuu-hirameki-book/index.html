@@ -101,6 +101,7 @@ body,button,input,select,textarea,svg text,.mass-unit,.frac,.fraction-entry{font
 .composite-suffix{white-space:nowrap;font-size:1.1em}
 </style>
 <link rel="stylesheet" href="atlas-quiz-viewport.css?v=1">
+<style>#qVisual svg{display:block;width:100%;height:auto;max-height:340px}#qVisual[hidden]{display:none!important}</style>
 </head>
 <body>
 <div class="shell">
@@ -192,6 +193,30 @@ function renderMath(value){
  .replace(/(?<![0-9０-９時分秒])([0-9０-９]+)分の([0-9０-９]+)(?![0-9０-９]|分|秒|時|円|人|年|月|日)/g,(_,den,n)=>fractionMarkup(normalizeDigits(n),normalizeDigits(den)))
  .replace(/(^|[^A-Za-z])(kg|g)\b/g,'$1<span class="mass-unit">$2</span>');
 }
+// Render authored diagrams as SVG elements; ordinary visual text stays escaped.
+function renderQuestionVisual(target,value){
+ const source=String(value||'');
+ target.replaceChildren();
+ if(!source)return;
+ if(/^\s*<svg(?:\s|>)/i.test(source)){
+  const doc=new DOMParser().parseFromString(source,'image/svg+xml');
+  const root=doc.documentElement;
+  const allowedTags=new Set(['svg','g','path','polygon','polyline','line','rect','circle','ellipse','text','tspan','title','desc','defs','clipPath']);
+  const allowedAttrs=new Set(['viewBox','xmlns','role','aria-label','x','y','x1','x2','y1','y2','cx','cy','r','rx','ry','width','height','d','points','fill','stroke','stroke-width','stroke-linecap','stroke-linejoin','stroke-dasharray','text-anchor','font-size','font-weight','transform','opacity','fill-opacity','stroke-opacity','clip-path','id','preserveAspectRatio']);
+  if(root.localName!=='svg'||root.namespaceURI!=='http://www.w3.org/2000/svg'||doc.querySelector('parsererror'))return;
+  function copy(node){
+   if(node.nodeType===3)return document.createTextNode(node.textContent);
+   if(node.nodeType!==1||!allowedTags.has(node.localName))return null;
+   const el=document.createElementNS('http://www.w3.org/2000/svg',node.localName);
+   for(const attr of node.attributes){
+    if(allowedAttrs.has(attr.name)&&!/(?:javascript:|data:|https?:|url\((?!#[\w-]+\)))/i.test(attr.value))el.setAttribute(attr.name,attr.value);
+   }
+   for(const child of node.childNodes){const item=copy(child);if(item)el.appendChild(item)}
+   return el;
+  }
+  const picture=copy(root);if(picture)target.appendChild(picture);
+ }else target.innerHTML=renderMath(source);
+}
 function setWrittenMultiplicationLayout(){
  const quiz=$('quiz'),memo=document.querySelector('#quiz .memo'),question=document.querySelector('#quiz .question-card'),answer=document.querySelector('#quiz .answer-card');
  const enabled=currentUnit===13||currentUnit===18;
@@ -199,7 +224,7 @@ function setWrittenMultiplicationLayout(){
  if(enabled&&memo.parentNode!==question)question.insertBefore(memo,$('hint'));
  if(!enabled&&memo.parentNode!==answer)answer.insertBefore(memo,answer.querySelector('.quiz-action-panel')||answer.querySelector('.feedback'));
 }
-function renderQuestion(){setWrittenMultiplicationLayout();locked=false;selected='';const q=questions[qIndex];if(!q.id.includes('gb')&&!q.id.startsWith('p4')){seenIds.add(q.id);localStorage.setItem(`park-seen-u${currentUnit+1}`,JSON.stringify([...seenIds]));}$('quizUnit').textContent=`単元 ${currentUnit+1}　${units[currentUnit][0]}`;$('questionCount').textContent=`${qIndex+1} / 10`;$('progressBar').style.width=`${(qIndex+1)*10}%`;$('qType').textContent=q.tier==='jump'?'ジャンプ':q.kind==='basic'?'基本':q.kind==='applied'?'活用':'応用';$('qText').innerHTML=renderMath(q.prompt);$('qVisual').hidden=!q.visual;$('qVisual').innerHTML=renderMath(q.visual||'');$('hint').innerHTML=renderMath(q.hint);$('hint').classList.remove('show');$('feedback').className='feedback';$('feedback').textContent='';$('checkBtn').hidden=false;$('nextBtn').hidden=true;$('hintBtn').hidden=false;const composite=window.questionEngine.parseCompositeAnswer(q.answer);$('answerTitle').textContent=q.choices?'正しいものを選ぼう':composite?'それぞれの数を入力しよう':(/^F\d+:\d+$/.test(q.answer)?'分子と分母を入力しよう':'答えを入力しよう');const area=$('answerArea');area.innerHTML='';if(q.choices){const box=document.createElement('div');box.className='choices';q.choices.forEach(([letter,txt])=>{const b=document.createElement('button');b.className='choice';b.innerHTML=`<span class="letter">${renderMath(letter)}</span><span>${renderMath(txt)}</span>`;b.onclick=()=>{if(locked)return;selected=letter;box.querySelectorAll('.choice').forEach(c=>c.classList.remove('selected'));b.classList.add('selected')};box.appendChild(b)});area.appendChild(box)}else if(composite){const box=document.createElement('div');box.className='composite-entry';composite.labels.forEach((label,i)=>{const part=document.createElement('label');part.className='composite-part';const suffix=document.createElement('span');suffix.className='composite-suffix';suffix.innerHTML=renderMath(label);const input=document.createElement('input');input.className='composite-input';input.id=`answerPart${i}`;input.inputMode='numeric';input.autocomplete='off';input.setAttribute('aria-label',label);if(label==='あまり'||label.includes('のあまり'))part.appendChild(suffix);part.appendChild(input);if(label!=='あまり'&&!label.includes('のあまり'))part.appendChild(suffix);box.appendChild(part)});area.appendChild(box)}else if(/^F\d+:\d+$/.test(q.answer)){const row=document.createElement('div');row.className='entry-row';const fraction=document.createElement('div');fraction.className='fraction-entry';fraction.innerHTML='<input id="fractionNum" inputmode="numeric" autocomplete="off" aria-label="分子"><span class="fraction-rule"></span><input id="fractionDen" inputmode="numeric" autocomplete="off" aria-label="分母">';row.appendChild(fraction);if(q.unit){const unit=document.createElement('span');unit.className=`unit-suffix ${['g','kg'].includes(q.unit)?'mass-unit':''}`;unit.textContent=q.unit;row.appendChild(unit)}area.appendChild(row)}else{const row=document.createElement('div');row.className='entry-row';const inp=document.createElement('input');inp.className='answer-input';inp.id='answerInput';inp.inputMode=/^-?\d+(?:\.\d+)?$/.test(String(q.answer))?'decimal':'text';inp.autocomplete='off';inp.setAttribute('aria-label','答え');row.appendChild(inp);if(q.unit){const unit=document.createElement('span');unit.className=`unit-suffix ${['g','kg'].includes(q.unit)?'mass-unit':''}`;unit.textContent=q.unit;row.appendChild(unit)}area.appendChild(row)}resizeCanvas();restoreCanvas(q.id)}
+function renderQuestion(){setWrittenMultiplicationLayout();locked=false;selected='';const q=questions[qIndex];if(!q.id.includes('gb')&&!q.id.startsWith('p4')){seenIds.add(q.id);localStorage.setItem(`park-seen-u${currentUnit+1}`,JSON.stringify([...seenIds]));}$('quizUnit').textContent=`単元 ${currentUnit+1}　${units[currentUnit][0]}`;$('questionCount').textContent=`${qIndex+1} / 10`;$('progressBar').style.width=`${(qIndex+1)*10}%`;$('qType').textContent=q.tier==='jump'?'ジャンプ':q.kind==='basic'?'基本':q.kind==='applied'?'活用':'応用';$('qText').innerHTML=renderMath(q.prompt);$('qVisual').hidden=!q.visual;renderQuestionVisual($('qVisual'),q.visual);$('hint').innerHTML=renderMath(q.hint);$('hint').classList.remove('show');$('feedback').className='feedback';$('feedback').textContent='';$('checkBtn').hidden=false;$('nextBtn').hidden=true;$('hintBtn').hidden=false;const composite=window.questionEngine.parseCompositeAnswer(q.answer);$('answerTitle').textContent=q.choices?'正しいものを選ぼう':composite?'それぞれの数を入力しよう':(/^F\d+:\d+$/.test(q.answer)?'分子と分母を入力しよう':'答えを入力しよう');const area=$('answerArea');area.innerHTML='';if(q.choices){const box=document.createElement('div');box.className='choices';q.choices.forEach(([letter,txt])=>{const b=document.createElement('button');b.className='choice';b.innerHTML=`<span class="letter">${renderMath(letter)}</span><span>${renderMath(txt)}</span>`;b.onclick=()=>{if(locked)return;selected=letter;box.querySelectorAll('.choice').forEach(c=>c.classList.remove('selected'));b.classList.add('selected')};box.appendChild(b)});area.appendChild(box)}else if(composite){const box=document.createElement('div');box.className='composite-entry';composite.labels.forEach((label,i)=>{const part=document.createElement('label');part.className='composite-part';const suffix=document.createElement('span');suffix.className='composite-suffix';suffix.innerHTML=renderMath(label);const input=document.createElement('input');input.className='composite-input';input.id=`answerPart${i}`;input.inputMode='numeric';input.autocomplete='off';input.setAttribute('aria-label',label);if(label==='あまり'||label.includes('のあまり'))part.appendChild(suffix);part.appendChild(input);if(label!=='あまり'&&!label.includes('のあまり'))part.appendChild(suffix);box.appendChild(part)});area.appendChild(box)}else if(/^F\d+:\d+$/.test(q.answer)){const row=document.createElement('div');row.className='entry-row';const fraction=document.createElement('div');fraction.className='fraction-entry';fraction.innerHTML='<input id="fractionNum" inputmode="numeric" autocomplete="off" aria-label="分子"><span class="fraction-rule"></span><input id="fractionDen" inputmode="numeric" autocomplete="off" aria-label="分母">';row.appendChild(fraction);if(q.unit){const unit=document.createElement('span');unit.className=`unit-suffix ${['g','kg'].includes(q.unit)?'mass-unit':''}`;unit.textContent=q.unit;row.appendChild(unit)}area.appendChild(row)}else{const row=document.createElement('div');row.className='entry-row';const inp=document.createElement('input');inp.className='answer-input';inp.id='answerInput';inp.inputMode=/^-?\d+(?:\.\d+)?$/.test(String(q.answer))?'decimal':'text';inp.autocomplete='off';inp.setAttribute('aria-label','答え');row.appendChild(inp);if(q.unit){const unit=document.createElement('span');unit.className=`unit-suffix ${['g','kg'].includes(q.unit)?'mass-unit':''}`;unit.textContent=q.unit;row.appendChild(unit)}area.appendChild(row)}resizeCanvas();restoreCanvas(q.id)}
 function normalize(v){return String(v||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[，,\s]/g,'').replace(/[−ー]/g,'-').trim()}
 function normalizeTextAnswer(v){return String(v||'').normalize('NFKC').replace(/[\s　、。，．.!！?？]/g,'').trim()}
 function matchesFreeTextAnswer(q,value){
@@ -259,7 +284,7 @@ canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);
 <script src="atlas-topic-applications.js?v=1"></script>
 <script src="atlas-topic-application-extra.js?v=1"></script>
 <script src="atlas-topic-application-review.js?v=1"></script>
-<script src="park-upgrade.js?v=unique-tasks-2"></script>
+<script src="park-upgrade.js?v=svg-fix-1"></script>
 <script src="atlas-large-numbers-final.js?v=large-line-4"></script>
 <script src="atlas-number-line-display.js?v=fraction-topic-5"></script>
 <script src="atlas-answer-enter.js?v=1"></script>
