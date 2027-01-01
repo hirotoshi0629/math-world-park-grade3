@@ -125,7 +125,7 @@
   const numeric=(q,v,why,fig='',u='')=>{p=q;answer=String(v);explain=why;visual=fig;unit=u;hint='図や条件を一つずつ確かめよう。'};
   if(t===0){
    const type=Math.floor(i/8)%3, sides=type===0?[a,a,b]:type===1?[n,n,n]:[n,n+1,n+2];
-   if(i%4===0)numeric('図の三角形で、同じ長さの辺は何本ありますか。',type===0?2:type===1?3:0,'3つの辺の長さをくらべます。',tri(sides,false,turn),'本');
+   if(i%4===0)numeric('図の二等辺三角形で、底辺は'+b+'cmです。ほかの2辺を合わせると何cmですか。',2*a,'同じ長さの辺を2本足します。',tri([a,a,b],false,turn),'cm');
    else if(i%4===1)numeric('同じ長さの辺が2本あり、1本は'+a+'cmです。もう1本は何cmですか。',a,'同じ長さなので'+a+'cmです。','','cm');
    else if(i%4===2)numeric('正三角形の1辺は'+n+'cmです。3辺の長さを合わせると何cmですか。',3*n,'同じ長さの辺を3本足します。','','cm');
    else numeric('二等辺三角形の同じ長さの2辺は'+a+'cmずつ、底辺は'+b+'cmです。まわりは何cmですか。',2*a+b,'3つの辺を足します。','','cm');
