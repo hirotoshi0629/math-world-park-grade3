@@ -184,7 +184,7 @@ function renderMath(value){
  const normalizeDigits=s=>s.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
  return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
  .replace(/〔F(\d+):(\d+)〕|\bF(\d+):(\d+)\b/g,(_,a,b,c,d)=>fractionMarkup(a||c,b||d))
- .replace(/([0-9０-９]+)分の([0-9０-９]+)/g,(_,den,n)=>fractionMarkup(normalizeDigits(n),normalizeDigits(den)))
+ .replace(/(?<![0-9０-９時分秒])([0-9０-９]+)分の([0-9０-９]+)(?![0-9０-９]|分|秒|時|円|人|年|月|日)/g,(_,den,n)=>fractionMarkup(normalizeDigits(n),normalizeDigits(den)))
  .replace(/(^|[^A-Za-z])(kg|g)\b/g,'$1<span class="mass-unit">$2</span>');
 }
 function setWrittenMultiplicationLayout(){
@@ -258,7 +258,7 @@ canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);
 <script src="atlas-large-numbers-final.js?v=large-line-4"></script>
 <script src="atlas-number-line-display.js?v=fraction-topic-5"></script>
 <script src="atlas-answer-enter.js?v=1"></script>
-<script src="atlas-choice-final.js?v=1"></script>
+<script src="atlas-choice-final.js?v=time-fraction-2"></script>
 <script src="atlas-quiz-actions.js?v=1"></script>
 <script src="atlas-length-review.js?v=3"></script>
 </body>
